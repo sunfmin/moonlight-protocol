@@ -1,0 +1,7 @@
+[[suite]]
+name = "moonbit"
+preset = "moonbit"
+root = "."
+
+[check]
+mutants_target = "origin/main"

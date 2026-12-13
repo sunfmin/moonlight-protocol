@@ -1,0 +1,7 @@
+_build/
+target/
+.mooncakes/
+.DS_Store
+.build/
+node_modules/
+.slimfit/out

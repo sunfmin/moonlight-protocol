@@ -1,0 +1,9 @@
+[gate]
+fast = "./gate.sh"
+fast_limit = 600
+regenerated = [".slimfit/baseline.json", ".docfit/baseline.json", ".truefit/models/*.json"]
+
+[idle]
+tasks = 'export PATH="$HOME/.moon/bin:$PATH" && slimfit next --all --sample 5 && truefit next --all && docfit next --all'
+every = 86400
+limit = 600
