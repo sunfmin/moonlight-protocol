@@ -1,0 +1,699 @@
+{"trace":"Moonlight conformance suite, WebdriverIO against the reference provider over loopback","client":"webdriverio 10.2.0","node":"v26.13.0","command":"node conformance/run.mjs --trace <file>","passed":17,"cases":17}
+{"http":"→","method":"GET","path":"/status"}
+{"http":"←","status":200,"value":{"ready":true,"message":"ready","moonlight:provider":"moonlight-reference/1.0","moonlight:profiles":["1.0"]}}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s1","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s1"}}}
+{"ws":"open","session":"s1"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s1/window"}
+{"http":"←","status":200,"value":"scene-s1"}
+{"http":"→","method":"DELETE","path":"/session/s1"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s2","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s2"}}}
+{"ws":"open","session":"s2"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s2/window"}
+{"http":"←","status":200,"value":"scene-s2"}
+{"http":"→","method":"DELETE","path":"/session/s2"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s3","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s3"}}}
+{"ws":"open","session":"s3"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s3/window"}
+{"http":"←","status":200,"value":"scene-s3"}
+{"http":"→","method":"DELETE","path":"/session/s3"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"DELETE","path":"/session/s1"}
+{"http":"←","status":404,"value":{"error":"invalid session id","message":"no session s1","stacktrace":""}}
+{"http":"→","method":"DELETE","path":"/session/s2"}
+{"http":"←","status":404,"value":{"error":"invalid session id","message":"no session s2","stacktrace":""}}
+{"http":"→","method":"DELETE","path":"/session/s3"}
+{"http":"←","status":404,"value":{"error":"invalid session id","message":"no session s3","stacktrace":""}}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"2","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":500,"value":{"error":"session not created","message":"profile 2 is not served","stacktrace":"","data":{"reason":"version-skew","supported":["1.0"]}}}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"moonlight:profile":"2"}}}}
+{"http":"←","status":500,"value":{"error":"session not created","message":"profile 2 is not served","stacktrace":"","data":{"reason":"version-skew","supported":["1.0"]}}}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.1","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":500,"value":{"error":"session not created","message":"profile 1.1 is not served","stacktrace":"","data":{"reason":"version-skew","supported":["1.0"]}}}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"moonlight:profile":"1.1"}}}}
+{"http":"←","status":500,"value":{"error":"session not created","message":"profile 1.1 is not served","stacktrace":"","data":{"reason":"version-skew","supported":["1.0"]}}}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"0.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":500,"value":{"error":"session not created","message":"profile 0.0 is not served","stacktrace":"","data":{"reason":"version-skew","supported":["1.0"]}}}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"moonlight:profile":"0.0"}}}}
+{"http":"←","status":500,"value":{"error":"session not created","message":"profile 0.0 is not served","stacktrace":"","data":{"reason":"version-skew","supported":["1.0"]}}}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance","moonlight:features":["frames","teleport"],"moonlight:teleport":true},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s4","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s4"}}}
+{"ws":"open","session":"s4"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s4/window"}
+{"http":"←","status":200,"value":"scene-s4"}
+{"http":"→","method":"DELETE","path":"/session/s4"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s5","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s5"}}}
+{"ws":"open","session":"s5"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s5/window"}
+{"http":"←","status":200,"value":"scene-s5"}
+{"http":"→","method":"GET","path":"/session/s5/moonlight/scenarios"}
+{"http":"←","status":200,"value":{"scenarios":[{"id":"moonlight.conformance","title":"Conformance","variants":[{"locale":"en","width":390,"height":844,"appearance":"light"},{"locale":"zh-Hans","width":390,"height":844,"appearance":"dark"}]}]}}
+{"http":"→","method":"GET","path":"/session/s5/moonlight/state"}
+{"http":"←","status":200,"value":{"provider":"moonlight-reference/1.0","session":"s5","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":1,"frame":1}}
+{"http":"→","method":"POST","path":"/session/s5/element","body":{"using":"moonlight:semantic-id","value":"submit"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s5.g1.e2"}}
+{"http":"→","method":"GET","path":"/session/s5/element/s5.g1.e2/computedlabel"}
+{"http":"←","status":200,"value":"Sign in"}
+{"http":"→","method":"POST","path":"/session/s5/moonlight/select","body":{"scenario":"moonlight.conformance","variant":{"locale":"zh-Hans","width":390,"height":844,"appearance":"dark"}}}
+{"http":"←","status":200,"value":{"provider":"moonlight-reference/1.0","session":"s5","scenario":"moonlight.conformance","variant":{"locale":"zh-Hans","width":390,"height":844,"appearance":"dark"},"generation":2,"revision":2,"frame":2}}
+{"http":"→","method":"POST","path":"/session/s5/element","body":{"using":"moonlight:semantic-id","value":"submit"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s5.g2.e2"}}
+{"http":"→","method":"GET","path":"/session/s5/element/s5.g2.e2/computedlabel"}
+{"http":"←","status":200,"value":"登录"}
+{"http":"→","method":"POST","path":"/session/s5/moonlight/select","body":{"scenario":"no.such.scenario"}}
+{"http":"←","status":400,"value":{"error":"invalid argument","message":"no scenario no.such.scenario","stacktrace":"","data":{"reason":"unknown-scenario"}}}
+{"http":"→","method":"POST","path":"/session/s5/element","body":{"using":"moonlight:semantic-id","value":"name"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s5.g2.e0"}}
+{"http":"→","method":"POST","path":"/session/s5/element/s5.g2.e0/value","body":{"text":"alice"}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session/s5/moonlight/reset","body":{}}
+{"http":"←","status":200,"value":{"provider":"moonlight-reference/1.0","session":"s5","scenario":"moonlight.conformance","variant":{"locale":"zh-Hans","width":390,"height":844,"appearance":"dark"},"generation":3,"revision":4,"frame":4}}
+{"http":"→","method":"POST","path":"/session/s5/element","body":{"using":"moonlight:semantic-id","value":"name"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s5.g3.e0"}}
+{"http":"→","method":"GET","path":"/session/s5/element/s5.g3.e0/text"}
+{"http":"←","status":200,"value":""}
+{"http":"→","method":"DELETE","path":"/session/s5"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s6","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s6"}}}
+{"ws":"open","session":"s6"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s6/window"}
+{"http":"←","status":200,"value":"scene-s6"}
+{"ws":"→","id":8,"method":"session.subscribe","params":{"events":["moonlight:scene.action"]}}
+{"ws":"←","type":"success","id":8,"result":{"subscription":"sub-1"}}
+{"http":"→","method":"POST","path":"/session/s6/element","body":{"using":"moonlight:semantic-id","value":"name"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s6.g1.e0"}}
+{"http":"→","method":"POST","path":"/session/s6/element/s6.g1.e0/value","body":{"text":"alice"}}
+{"ws":"←","type":"event","method":"moonlight:scene.action","params":{"state":{"provider":"moonlight-reference/1.0","session":"s6","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2},"action":{"kind":"type","semanticId":"name","text":"alice","redacted":false},"outcome":{"changed":["name"],"focus":"name"}}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session/s6/element","body":{"using":"moonlight:semantic-id","value":"secret"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s6.g1.e1"}}
+{"http":"→","method":"POST","path":"/session/s6/element/s6.g1.e1/value","body":{"text":"hunter2"}}
+{"ws":"←","type":"event","method":"moonlight:scene.action","params":{"state":{"provider":"moonlight-reference/1.0","session":"s6","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":3,"frame":3},"action":{"kind":"type","semanticId":"secret","redacted":true},"outcome":{"changed":["secret"],"focus":"secret"}}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session/s6/element","body":{"using":"moonlight:semantic-id","value":"submit"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s6.g1.e2"}}
+{"http":"→","method":"GET","path":"/session/s6/element/s6.g1.e2/selected"}
+{"http":"←","status":200,"value":false}
+{"http":"→","method":"POST","path":"/session/s6/element/s6.g1.e2/click","body":{}}
+{"ws":"←","type":"event","method":"moonlight:scene.action","params":{"state":{"provider":"moonlight-reference/1.0","session":"s6","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":4,"frame":4},"action":{"kind":"click","semanticId":"submit","redacted":false},"outcome":{"changed":["status","submit"],"focus":"secret"}}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session/s6/element","body":{"using":"moonlight:semantic-id","value":"status"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s6.g1.e3"}}
+{"http":"→","method":"GET","path":"/session/s6/element/s6.g1.e3/text"}
+{"http":"←","status":200,"value":"Signed in as alice"}
+{"http":"→","method":"GET","path":"/session/s6/element/s6.g1.e2/selected"}
+{"http":"←","status":200,"value":true}
+{"http":"→","method":"GET","path":"/session/s6/element/s6.g1.e2/computedrole"}
+{"http":"←","status":200,"value":"button"}
+{"http":"→","method":"POST","path":"/session/s6/element","body":{"using":"moonlight:semantic-id","value":"archived"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s6.g1.e4"}}
+{"http":"→","method":"GET","path":"/session/s6/element/s6.g1.e4/enabled"}
+{"http":"←","status":200,"value":false}
+{"http":"→","method":"POST","path":"/session/s6/element","body":{"using":"moonlight:semantic-id","value":"archived"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s6.g1.e4"}}
+{"http":"→","method":"POST","path":"/session/s6/element/s6.g1.e4/click","body":{}}
+{"http":"←","status":400,"value":{"error":"element not interactable","message":"archived is disabled","stacktrace":""}}
+{"http":"→","method":"GET","path":"/session/s6/moonlight/inspect"}
+{"http":"←","status":200,"value":{"state":{"provider":"moonlight-reference/1.0","session":"s6","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":4,"frame":4},"controls":[{"element":"s6.g1.e0","semanticId":"name","role":"textbox","label":"Name","traits":["textField"],"rect":{"x":16,"y":100,"width":358,"height":44},"value":"alice"},{"element":"s6.g1.e1","semanticId":"secret","role":"textbox","label":"Password","traits":["textField","secure","focused"],"rect":{"x":16,"y":160,"width":358,"height":44}},{"element":"s6.g1.e2","semanticId":"submit","role":"button","label":"Sign in","traits":["button","selected"],"rect":{"x":16,"y":220,"width":358,"height":44}},{"element":"s6.g1.e3","semanticId":"status","role":"status","label":"Status","traits":[],"rect":{"x":16,"y":280,"width":358,"height":24},"value":"Signed in as alice"},{"element":"s6.g1.e4","semanticId":"archived","role":"button","label":"Archive","traits":["button","disabled"],"rect":{"x":16,"y":320,"width":358,"height":44}},{"element":"s6.g1.e5","semanticId":"row:42","role":"row","label":"Invoice 42","traits":["row"],"rect":{"x":0,"y":380,"width":390,"height":56}},{"element":"s6.g1.e6","semanticId":"row:7","role":"row","label":"Invoice 7","traits":["row"],"rect":{"x":0,"y":436,"width":390,"height":56}},{"element":"s6.g1.e7","semanticId":"twin","role":"button","label":"Delete","traits":["button"],"rect":{"x":16,"y":500,"width":170,"height":44}},{"element":"s6.g1.e8","semanticId":"twin","role":"button","label":"Delete","traits":["button"],"rect":{"x":204,"y":500,"width":170,"height":44}}]}}
+{"http":"→","method":"GET","path":"/session/s6/element/s6.g1.e1/text"}
+{"http":"←","status":200,"value":""}
+{"http":"→","method":"DELETE","path":"/session/s6"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s7","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s7"}}}
+{"ws":"open","session":"s7"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s7/window"}
+{"http":"←","status":200,"value":"scene-s7"}
+{"ws":"→","id":8,"method":"session.subscribe","params":{"events":["moonlight:scene.action"]}}
+{"ws":"←","type":"success","id":8,"result":{"subscription":"sub-2"}}
+{"http":"→","method":"POST","path":"/session/s7/actions","body":{"actions":[{"type":"pointer","id":"finger","parameters":{"pointerType":"touch"},"actions":[{"type":"pointerMove","duration":0,"x":10,"y":446},{"type":"pointerDown","button":0},{"type":"pointerUp","button":0}]}]}}
+{"ws":"←","type":"event","method":"moonlight:scene.action","params":{"state":{"provider":"moonlight-reference/1.0","session":"s7","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2},"action":{"kind":"press","semanticId":"row:7","redacted":false},"outcome":{"changed":["row:7"]}}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"DELETE","path":"/session/s7/actions"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session/s7/element","body":{"using":"moonlight:semantic-id","value":"row:7"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s7.g1.e6"}}
+{"http":"→","method":"GET","path":"/session/s7/element/s7.g1.e6/selected"}
+{"http":"←","status":200,"value":true}
+{"http":"→","method":"DELETE","path":"/session/s7"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s8","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s8"}}}
+{"ws":"open","session":"s8"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s8/window"}
+{"http":"←","status":200,"value":"scene-s8"}
+{"http":"→","method":"GET","path":"/session/s8/screenshot"}
+{"http":"←","status":200,"value":"iVBORw0KGgoAAAANSUhEUgAAACcAAABVCAIAAABF…(160 chars)"}
+{"http":"→","method":"POST","path":"/session/s8/element","body":{"using":"moonlight:semantic-id","value":"submit"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s8.g1.e2"}}
+{"http":"→","method":"GET","path":"/session/s8/element/s8.g1.e2/screenshot"}
+{"http":"←","status":200,"value":"iVBORw0KGgoAAAANSUhEUgAAACQAAAAFCAIAAACiktlcAAAAFElEQVR4nGN4/TqGbohh1LIhZxkAH2yLOJihzQIAAAAASUVORK5CYII="}
+{"http":"→","method":"DELETE","path":"/session/s8"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s9","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s9"}}}
+{"ws":"open","session":"s9"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s9/window"}
+{"http":"←","status":200,"value":"scene-s9"}
+{"ws":"→","id":8,"method":"session.subscribe","params":{"events":["moonlight:scene.frame"]}}
+{"ws":"←","type":"success","id":8,"result":{"subscription":"sub-3"}}
+{"http":"→","method":"GET","path":"/session/s9/moonlight/state"}
+{"http":"←","status":200,"value":{"provider":"moonlight-reference/1.0","session":"s9","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":1,"frame":1}}
+{"http":"→","method":"POST","path":"/session/s9/element","body":{"using":"moonlight:semantic-id","value":"row:42"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s9.g1.e5"}}
+{"http":"→","method":"POST","path":"/session/s9/element/s9.g1.e5/click","body":{}}
+{"ws":"←","type":"event","method":"moonlight:scene.frame","params":{"provider":"moonlight-reference/1.0","session":"s9","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session/s9/element","body":{"using":"moonlight:semantic-id","value":"row:42"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s9.g1.e5"}}
+{"http":"→","method":"POST","path":"/session/s9/element/s9.g1.e5/click","body":{}}
+{"ws":"←","type":"event","method":"moonlight:scene.frame","params":{"provider":"moonlight-reference/1.0","session":"s9","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":3,"frame":3}}
+{"http":"←","status":200,"value":null}
+{"ws":"→","id":9,"method":"session.unsubscribe","params":{"subscriptions":["sub-3"]}}
+{"ws":"←","type":"success","id":9,"result":{}}
+{"ws":"→","id":10,"method":"session.subscribe","params":{"events":["moonlight:scene"]}}
+{"ws":"←","type":"success","id":10,"result":{"subscription":"sub-4"}}
+{"http":"→","method":"POST","path":"/session/s9/element","body":{"using":"moonlight:semantic-id","value":"row:42"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s9.g1.e5"}}
+{"http":"→","method":"POST","path":"/session/s9/element/s9.g1.e5/click","body":{}}
+{"ws":"←","type":"event","method":"moonlight:scene.frame","params":{"provider":"moonlight-reference/1.0","session":"s9","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":4,"frame":4}}
+{"ws":"←","type":"event","method":"moonlight:scene.action","params":{"state":{"provider":"moonlight-reference/1.0","session":"s9","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":4,"frame":4},"action":{"kind":"click","semanticId":"row:42","redacted":false},"outcome":{"changed":["row:42"]}}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"DELETE","path":"/session/s9"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s10","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s10"}}}
+{"ws":"open","session":"s10"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s10/window"}
+{"http":"←","status":200,"value":"scene-s10"}
+{"ws":"→","id":8,"method":"session.subscribe","params":{"events":["moonlight:scene.frame"]}}
+{"ws":"←","type":"success","id":8,"result":{"subscription":"sub-5"}}
+{"http":"→","method":"POST","path":"/session/s10/element","body":{"using":"moonlight:semantic-id","value":"row:42"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s10.g1.e5"}}
+{"http":"→","method":"POST","path":"/session/s10/element/s10.g1.e5/click","body":{}}
+{"ws":"←","type":"event","method":"moonlight:scene.frame","params":{"provider":"moonlight-reference/1.0","session":"s10","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2}}
+{"http":"←","status":200,"value":null}
+{"ws":"→","id":9,"method":"session.unsubscribe","params":{"subscriptions":["sub-5"]}}
+{"ws":"←","type":"success","id":9,"result":{}}
+{"http":"→","method":"POST","path":"/session/s10/element","body":{"using":"moonlight:semantic-id","value":"row:7"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s10.g1.e6"}}
+{"http":"→","method":"POST","path":"/session/s10/element/s10.g1.e6/click","body":{}}
+{"http":"←","status":200,"value":null}
+{"ws":"→","id":10,"method":"session.subscribe","params":{"events":["moonlight:scene.frame"]}}
+{"ws":"←","type":"success","id":10,"result":{"subscription":"sub-6"}}
+{"http":"→","method":"POST","path":"/session/s10/element","body":{"using":"moonlight:semantic-id","value":"row:7"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s10.g1.e6"}}
+{"http":"→","method":"POST","path":"/session/s10/element/s10.g1.e6/click","body":{}}
+{"ws":"←","type":"event","method":"moonlight:scene.frame","params":{"provider":"moonlight-reference/1.0","session":"s10","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":4,"frame":4}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"GET","path":"/session/s10/moonlight/state"}
+{"http":"←","status":200,"value":{"provider":"moonlight-reference/1.0","session":"s10","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":4,"frame":4}}
+{"http":"→","method":"GET","path":"/session/s10/moonlight/inspect"}
+{"http":"←","status":200,"value":{"state":{"provider":"moonlight-reference/1.0","session":"s10","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":4,"frame":4},"controls":[{"element":"s10.g1.e0","semanticId":"name","role":"textbox","label":"Name","traits":["textField"],"rect":{"x":16,"y":100,"width":358,"height":44},"value":""},{"element":"s10.g1.e1","semanticId":"secret","role":"textbox","label":"Password","traits":["textField","secure"],"rect":{"x":16,"y":160,"width":358,"height":44}},{"element":"s10.g1.e2","semanticId":"submit","role":"button","label":"Sign in","traits":["button"],"rect":{"x":16,"y":220,"width":358,"height":44}},{"element":"s10.g1.e3","semanticId":"status","role":"status","label":"Status","traits":[],"rect":{"x":16,"y":280,"width":358,"height":24},"value":""},{"element":"s10.g1.e4","semanticId":"archived","role":"button","label":"Archive","traits":["button","disabled"],"rect":{"x":16,"y":320,"width":358,"height":44}},{"element":"s10.g1.e5","semanticId":"row:42","role":"row","label":"Invoice 42","traits":["row","selected"],"rect":{"x":0,"y":380,"width":390,"height":56}},{"element":"s10.g1.e6","semanticId":"row:7","role":"row","label":"Invoice 7","traits":["row"],"rect":{"x":0,"y":436,"width":390,"height":56}},{"element":"s10.g1.e7","semanticId":"twin","role":"button","label":"Delete","traits":["button"],"rect":{"x":16,"y":500,"width":170,"height":44}},{"element":"s10.g1.e8","semanticId":"twin","role":"button","label":"Delete","traits":["button"],"rect":{"x":204,"y":500,"width":170,"height":44}}]}}
+{"http":"→","method":"DELETE","path":"/session/s10"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s11","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s11"}}}
+{"ws":"open","session":"s11"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s11/window"}
+{"http":"←","status":200,"value":"scene-s11"}
+{"ws":"→","id":8,"method":"session.subscribe","params":{"events":["moonlight:scene.reloaded"]}}
+{"ws":"←","type":"success","id":8,"result":{"subscription":"sub-7"}}
+{"http":"→","method":"POST","path":"/session/s11/element","body":{"using":"moonlight:semantic-id","value":"name"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s11.g1.e0"}}
+{"http":"→","method":"POST","path":"/session/s11/element/s11.g1.e0/value","body":{"text":"bob"}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"GET","path":"/session/s11/moonlight/state"}
+{"http":"←","status":200,"value":{"provider":"moonlight-reference/1.0","session":"s11","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2}}
+{"http":"→","method":"POST","path":"/session/s11/moonlight/reload","body":{}}
+{"ws":"←","type":"event","method":"moonlight:scene.reloaded","params":{"state":{"provider":"moonlight-reference/1.0","session":"s11","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":2,"revision":3,"frame":3},"previousGeneration":1}}
+{"http":"←","status":200,"value":{"provider":"moonlight-reference/1.0","session":"s11","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":2,"revision":3,"frame":3}}
+{"http":"→","method":"POST","path":"/session/s11/element/s11.g1.e0/click","body":{}}
+{"http":"←","status":404,"value":{"error":"stale element reference","message":"element s11.g1.e0 is from generation 1","stacktrace":"","data":{"reason":"stale-generation","generation":2}}}
+{"http":"→","method":"POST","path":"/session/s11/element/s11.g1.e0/click","body":{}}
+{"http":"←","status":404,"value":{"error":"stale element reference","message":"element s11.g1.e0 is from generation 1","stacktrace":"","data":{"reason":"stale-generation","generation":2}}}
+{"http":"→","method":"POST","path":"/session/s11/element","body":{"using":"moonlight:semantic-id","value":"name"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s11.g2.e0"}}
+{"http":"→","method":"GET","path":"/session/s11/element/s11.g2.e0/text"}
+{"http":"←","status":200,"value":"bob"}
+{"http":"→","method":"DELETE","path":"/session/s11"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s12","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s12"}}}
+{"ws":"open","session":"s12"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s12/window"}
+{"http":"←","status":200,"value":"scene-s12"}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s13","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s13"}}}
+{"ws":"open","session":"s13"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s13/window"}
+{"http":"←","status":200,"value":"scene-s13"}
+{"http":"→","method":"POST","path":"/session/s12/element","body":{"using":"moonlight:semantic-id","value":"submit"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s12.g1.e2"}}
+{"http":"→","method":"POST","path":"/session/s13/element/s12.g1.e2/click","body":{}}
+{"http":"←","status":404,"value":{"error":"no such element","message":"no element s12.g1.e2 in this session","stacktrace":"","data":{"reason":"foreign-handle"}}}
+{"http":"→","method":"POST","path":"/session/s13/element/s12.g1.e2/click","body":{}}
+{"http":"←","status":404,"value":{"error":"no such element","message":"no element s12.g1.e2 in this session","stacktrace":"","data":{"reason":"foreign-handle"}}}
+{"http":"→","method":"GET","path":"/session/s12/element/s12.g1.e2/selected"}
+{"http":"←","status":200,"value":false}
+{"http":"→","method":"DELETE","path":"/session/s12"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"DELETE","path":"/session/s13"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s14","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s14"}}}
+{"ws":"open","session":"s14"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s14/window"}
+{"http":"←","status":200,"value":"scene-s14"}
+{"http":"→","method":"POST","path":"/session/s14/element","body":{"using":"moonlight:semantic-id","value":"twin"}}
+{"http":"←","status":400,"value":{"error":"invalid selector","message":"2 controls carry semantic ID twin","stacktrace":"","data":{"reason":"ambiguous-target","matches":2}}}
+{"http":"→","method":"POST","path":"/session/s14/elements","body":{"using":"moonlight:semantic-id","value":"twin"}}
+{"http":"←","status":200,"value":[{"element-6066-11e4-a52e-4f735466cecf":"s14.g1.e7"},{"element-6066-11e4-a52e-4f735466cecf":"s14.g1.e8"}]}
+{"http":"→","method":"POST","path":"/session/s14/element","body":{"using":"moonlight:semantic-id","value":"twin"}}
+{"http":"←","status":400,"value":{"error":"invalid selector","message":"2 controls carry semantic ID twin","stacktrace":"","data":{"reason":"ambiguous-target","matches":2}}}
+{"http":"→","method":"POST","path":"/session/s14/element","body":{"using":"moonlight:semantic-id","value":"nothing"}}
+{"http":"←","status":404,"value":{"error":"no such element","message":"no control carries semantic ID nothing","stacktrace":"","data":{"reason":"missing-target"}}}
+{"http":"→","method":"POST","path":"/session/s14/elements","body":{"using":"moonlight:semantic-id","value":"nothing"}}
+{"http":"←","status":200,"value":[]}
+{"http":"→","method":"DELETE","path":"/session/s14"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s15","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s15"}}}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s16","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s16"}}}
+{"ws":"open","session":"s15"}
+{"ws":"open","session":"s16"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s15/window"}
+{"http":"←","status":200,"value":"scene-s15"}
+{"http":"→","method":"GET","path":"/session/s16/window"}
+{"http":"←","status":200,"value":"scene-s16"}
+{"ws":"→","id":8,"method":"session.subscribe","params":{"events":["moonlight:scene"]}}
+{"ws":"←","type":"success","id":8,"result":{"subscription":"sub-8"}}
+{"ws":"→","id":8,"method":"session.subscribe","params":{"events":["moonlight:scene"]}}
+{"ws":"←","type":"success","id":8,"result":{"subscription":"sub-9"}}
+{"http":"→","method":"POST","path":"/session/s15/element","body":{"using":"moonlight:semantic-id","value":"name"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s15.g1.e0"}}
+{"http":"→","method":"POST","path":"/session/s16/element","body":{"using":"moonlight:semantic-id","value":"secret"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s16.g1.e1"}}
+{"http":"→","method":"POST","path":"/session/s15/element/s15.g1.e0/value","body":{"text":"ann"}}
+{"ws":"←","type":"event","method":"moonlight:scene.frame","params":{"provider":"moonlight-reference/1.0","session":"s15","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2}}
+{"ws":"←","type":"event","method":"moonlight:scene.action","params":{"state":{"provider":"moonlight-reference/1.0","session":"s15","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2},"action":{"kind":"type","semanticId":"name","text":"ann","redacted":false},"outcome":{"changed":["name"],"focus":"name"}}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session/s16/element/s16.g1.e1/value","body":{"text":"pw"}}
+{"ws":"←","type":"event","method":"moonlight:scene.frame","params":{"provider":"moonlight-reference/1.0","session":"s16","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2}}
+{"ws":"←","type":"event","method":"moonlight:scene.action","params":{"state":{"provider":"moonlight-reference/1.0","session":"s16","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2},"action":{"kind":"type","semanticId":"secret","redacted":true},"outcome":{"changed":["secret"],"focus":"secret"}}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"GET","path":"/session/s15/element/active"}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s15.g1.e0"}}
+{"http":"→","method":"GET","path":"/session/s16/element/active"}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s16.g1.e1"}}
+{"http":"→","method":"GET","path":"/session/s15/element/s15.g1.e0/computedlabel"}
+{"http":"←","status":200,"value":"Name"}
+{"http":"→","method":"GET","path":"/session/s16/element/s16.g1.e1/computedlabel"}
+{"http":"←","status":200,"value":"Password"}
+{"http":"→","method":"POST","path":"/session/s16/element","body":{"using":"moonlight:semantic-id","value":"name"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s16.g1.e0"}}
+{"http":"→","method":"GET","path":"/session/s16/element/s16.g1.e0/text"}
+{"http":"←","status":200,"value":""}
+{"http":"→","method":"POST","path":"/session/s15/moonlight/reset","body":{}}
+{"ws":"←","type":"event","method":"moonlight:scene.frame","params":{"provider":"moonlight-reference/1.0","session":"s15","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":2,"revision":3,"frame":3}}
+{"http":"←","status":200,"value":{"provider":"moonlight-reference/1.0","session":"s15","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":2,"revision":3,"frame":3}}
+{"http":"→","method":"GET","path":"/session/s16/moonlight/inspect"}
+{"http":"←","status":200,"value":{"state":{"provider":"moonlight-reference/1.0","session":"s16","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2},"controls":[{"element":"s16.g1.e0","semanticId":"name","role":"textbox","label":"Name","traits":["textField"],"rect":{"x":16,"y":100,"width":358,"height":44},"value":""},{"element":"s16.g1.e1","semanticId":"secret","role":"textbox","label":"Password","traits":["textField","secure","focused"],"rect":{"x":16,"y":160,"width":358,"height":44}},{"element":"s16.g1.e2","semanticId":"submit","role":"button","label":"Sign in","traits":["button"],"rect":{"x":16,"y":220,"width":358,"height":44}},{"element":"s16.g1.e3","semanticId":"status","role":"status","label":"Status","traits":[],"rect":{"x":16,"y":280,"width":358,"height":24},"value":""},{"element":"s16.g1.e4","semanticId":"archived","role":"button","label":"Archive","traits":["button","disabled"],"rect":{"x":16,"y":320,"width":358,"height":44}},{"element":"s16.g1.e5","semanticId":"row:42","role":"row","label":"Invoice 42","traits":["row"],"rect":{"x":0,"y":380,"width":390,"height":56}},{"element":"s16.g1.e6","semanticId":"row:7","role":"row","label":"Invoice 7","traits":["row"],"rect":{"x":0,"y":436,"width":390,"height":56}},{"element":"s16.g1.e7","semanticId":"twin","role":"button","label":"Delete","traits":["button"],"rect":{"x":16,"y":500,"width":170,"height":44}},{"element":"s16.g1.e8","semanticId":"twin","role":"button","label":"Delete","traits":["button"],"rect":{"x":204,"y":500,"width":170,"height":44}}]}}
+{"http":"→","method":"DELETE","path":"/session/s15"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"DELETE","path":"/session/s16"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s17","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s17"}}}
+{"ws":"open","session":"s17"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s17/window"}
+{"http":"←","status":200,"value":"scene-s17"}
+{"ws":"open","session":"s17"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s17/window"}
+{"http":"←","status":200,"value":"scene-s17"}
+{"http":"→","method":"POST","path":"/session/s17/element","body":{"using":"moonlight:semantic-id","value":"name"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s17.g1.e0"}}
+{"http":"→","method":"POST","path":"/session/s17/element/s17.g1.e0/value","body":{"text":"via-attach"}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session/s17/element","body":{"using":"moonlight:semantic-id","value":"name"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s17.g1.e0"}}
+{"http":"→","method":"GET","path":"/session/s17/element/s17.g1.e0/text"}
+{"http":"←","status":200,"value":"via-attach"}
+{"http":"→","method":"GET","path":"/session/s17/moonlight/state"}
+{"http":"←","status":200,"value":{"provider":"moonlight-reference/1.0","session":"s17","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2}}
+{"http":"→","method":"GET","path":"/session/s17/moonlight/state"}
+{"http":"←","status":200,"value":{"provider":"moonlight-reference/1.0","session":"s17","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2}}
+{"http":"→","method":"DELETE","path":"/session/s17"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s18","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s18"}}}
+{"ws":"open","session":"s18"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s18/window"}
+{"http":"←","status":200,"value":"scene-s18"}
+{"http":"→","method":"POST","path":"/session/s18/url","body":{"url":"https://example.com"}}
+{"http":"←","status":500,"value":{"error":"unsupported operation","message":"Navigate To is outside the Moonlight profile","stacktrace":"","data":{"reason":"unsupported-feature"}}}
+{"http":"→","method":"GET","path":"/session/s18/source"}
+{"http":"←","status":500,"value":{"error":"unsupported operation","message":"Get Page Source is outside the Moonlight profile","stacktrace":"","data":{"reason":"unsupported-feature"}}}
+{"http":"→","method":"POST","path":"/session/s18/execute/sync","body":{"script":"return 1","args":[]}}
+{"http":"←","status":500,"value":{"error":"unsupported operation","message":"Execute Script is outside the Moonlight profile","stacktrace":"","data":{"reason":"unsupported-feature"}}}
+{"http":"→","method":"POST","path":"/session/s18/element","body":{"using":"css selector","value":"button"}}
+{"http":"←","status":400,"value":{"error":"invalid argument","message":"locator strategy css selector is not in the profile","stacktrace":"","data":{"reason":"unsupported-feature"}}}
+{"ws":"→","id":8,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":8,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":9,"method":"session.subscribe","params":{"events":["browsingContext.load"]}}
+{"ws":"←","type":"error","id":9,"error":"invalid argument","message":"no event browsingContext.load in the profile"}
+{"http":"→","method":"GET","path":"/session/s18/source"}
+{"http":"←","status":500,"value":{"error":"unsupported operation","message":"Get Page Source is outside the Moonlight profile","stacktrace":"","data":{"reason":"unsupported-feature"}}}
+{"http":"→","method":"GET","path":"/session/s18/moonlight/teleport"}
+{"http":"←","status":404,"value":{"error":"unknown command","message":"GET /session/s18/moonlight/teleport is not a command","stacktrace":""}}
+{"http":"→","method":"DELETE","path":"/session/s18"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s19","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s19"}}}
+{"http":"→","method":"POST","path":"/session","body":{"capabilities":{"alwaysMatch":{"webSocketUrl":true,"moonlight:profile":"1.0","moonlight:scenario":"moonlight.conformance"},"firstMatch":[{}]}}}
+{"http":"←","status":200,"value":{"sessionId":"s20","capabilities":{"browserName":"moonlight","moonlight:profile":"1.0","moonlight:features":["discovery","inspection","frames","reload","actions","screenshots"],"moonlight:provider":"moonlight-reference/1.0","webSocketUrl":"ws://127.0.0.1:55393/session/s20"}}}
+{"ws":"open","session":"s19"}
+{"ws":"open","session":"s20"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"ws":"→","id":1,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.contextDestroyed"]}}
+{"ws":"←","type":"error","id":1,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":2,"method":"browsingContext.getTree","params":{}}
+{"ws":"←","type":"error","id":2,"error":"unknown command","message":"browsingContext.getTree is outside the Moonlight profile"}
+{"ws":"→","id":3,"method":"session.subscribe","params":{"events":["browsingContext.contextCreated"]}}
+{"ws":"←","type":"error","id":3,"error":"invalid argument","message":"no event browsingContext.contextCreated in the profile"}
+{"ws":"→","id":4,"method":"session.subscribe","params":{"events":["log.entryAdded","browsingContext.navigationCommitted"]}}
+{"ws":"←","type":"error","id":4,"error":"invalid argument","message":"no event log.entryAdded in the profile"}
+{"ws":"→","id":5,"method":"script.addPreloadScript","params":{"functionDeclaration":"function customElementWrapper() {\n  cons…(2906 chars)"}}
+{"ws":"←","type":"error","id":5,"error":"unknown command","message":"script.addPreloadScript is outside the Moonlight profile"}
+{"ws":"→","id":6,"method":"session.subscribe","params":{"events":["browsingContext.navigationStarted","browsingContext.fragmentNavigated","network.responseCompleted","network.beforeRequestSent","network.fetchError"]}}
+{"ws":"←","type":"error","id":6,"error":"invalid argument","message":"no event browsingContext.navigationStarted in the profile"}
+{"ws":"→","id":7,"method":"session.subscribe","params":{"events":["browsingContext.userPromptOpened"]}}
+{"ws":"←","type":"error","id":7,"error":"invalid argument","message":"no event browsingContext.userPromptOpened in the profile"}
+{"http":"→","method":"GET","path":"/session/s19/window"}
+{"http":"←","status":200,"value":"scene-s19"}
+{"http":"→","method":"GET","path":"/session/s20/window"}
+{"http":"←","status":200,"value":"scene-s20"}
+{"ws":"→","id":8,"method":"session.subscribe","params":{"events":["moonlight:scene.frame"]}}
+{"ws":"←","type":"success","id":8,"result":{"subscription":"sub-10"}}
+{"http":"→","method":"DELETE","path":"/session/s19"}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"GET","path":"/session/s19/moonlight/state"}
+{"http":"←","status":404,"value":{"error":"invalid session id","message":"no session s19","stacktrace":""}}
+{"http":"→","method":"POST","path":"/session/s20/element","body":{"using":"moonlight:semantic-id","value":"row:42"}}
+{"http":"←","status":200,"value":{"element-6066-11e4-a52e-4f735466cecf":"s20.g1.e5"}}
+{"http":"→","method":"POST","path":"/session/s20/element/s20.g1.e5/click","body":{}}
+{"ws":"←","type":"event","method":"moonlight:scene.frame","params":{"provider":"moonlight-reference/1.0","session":"s20","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2}}
+{"http":"←","status":200,"value":null}
+{"http":"→","method":"GET","path":"/session/s20/moonlight/state"}
+{"http":"←","status":200,"value":{"provider":"moonlight-reference/1.0","session":"s20","scenario":"moonlight.conformance","variant":{"locale":"en","width":390,"height":844,"appearance":"light"},"generation":1,"revision":2,"frame":2}}
+{"http":"→","method":"DELETE","path":"/session/s19"}
+{"http":"←","status":404,"value":{"error":"invalid session id","message":"no session s19","stacktrace":""}}
+{"http":"→","method":"DELETE","path":"/session/s20"}
+{"http":"←","status":200,"value":null}

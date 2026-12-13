@@ -37,10 +37,10 @@ A command marked unsupported answers `unsupported operation` with data.reason `u
 | [Forward](https://www.w3.org/TR/webdriver2/#forward) | `POST /session/{sessionId}/forward` | unsupported |  |
 | [Refresh](https://www.w3.org/TR/webdriver2/#refresh) | `POST /session/{sessionId}/refresh` | unsupported | Use moonlight reload. |
 | [Get Title](https://www.w3.org/TR/webdriver2/#get-title) | `GET /session/{sessionId}/title` | unsupported |  |
-| [Get Window Handle](https://www.w3.org/TR/webdriver2/#get-window-handle) | `GET /session/{sessionId}/window` | unsupported | A session owns one scene, not desktop windows. |
+| [Get Window Handle](https://www.w3.org/TR/webdriver2/#get-window-handle) | `GET /session/{sessionId}/window` | supported | The handle of the session's one scene; never a desktop window. |
 | [Close Window](https://www.w3.org/TR/webdriver2/#close-window) | `DELETE /session/{sessionId}/window` | unsupported |  |
 | [Switch To Window](https://www.w3.org/TR/webdriver2/#switch-to-window) | `POST /session/{sessionId}/window` | unsupported |  |
-| [Get Window Handles](https://www.w3.org/TR/webdriver2/#get-window-handles) | `GET /session/{sessionId}/window/handles` | unsupported |  |
+| [Get Window Handles](https://www.w3.org/TR/webdriver2/#get-window-handles) | `GET /session/{sessionId}/window/handles` | supported | Only the session's one scene. |
 | [New Window](https://www.w3.org/TR/webdriver2/#new-window) | `POST /session/{sessionId}/window/new` | unsupported |  |
 | [Switch To Frame](https://www.w3.org/TR/webdriver2/#switch-to-frame) | `POST /session/{sessionId}/frame` | unsupported |  |
 | [Switch To Parent Frame](https://www.w3.org/TR/webdriver2/#switch-to-parent-frame) | `POST /session/{sessionId}/frame/parent` | unsupported |  |
