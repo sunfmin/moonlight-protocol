@@ -75,6 +75,7 @@ class Session {
     this.controls = scenario.controls.map((c) => ({ ...c, traits: [...c.traits], value: c.traits.includes('textField') ? '' : undefined }))
     this.status().value = ''
     this.focus = undefined
+    this.offsets = new Map()
     this.generation++
     this.changed()
   }
@@ -111,19 +112,37 @@ class Session {
 
   label(c) { return c.labels[this.variant.locale] ?? c.labels.en }
 
+  container(c) { return c.container === undefined ? undefined : this.controls.find((x) => x.semanticId === c.container) }
+
+  // A control's rect in the scene, moved by its container's scroll offset.
+  rect(c) {
+    const box = this.container(c)
+    const o = box ? this.offsets.get(box.semanticId) ?? { x: 0, y: 0 } : { x: 0, y: 0 }
+    return { ...c.rect, x: c.rect.x - o.x, y: c.rect.y - o.y }
+  }
+
+  // A control is in the scene while it overlaps its container's rect.
+  visible(c) {
+    const box = this.container(c)
+    if (!box) return true
+    const r = this.rect(c)
+    const v = this.rect(box)
+    return r.x < v.x + v.width && v.x < r.x + r.width && r.y < v.y + v.height && v.y < r.y + r.height
+  }
+
   find(using, value) {
     if (using !== 'moonlight:semantic-id') fail('invalid argument', `locator strategy ${using} is not in the profile`, { reason: 'unsupported-feature' })
-    return this.controls.flatMap((c, i) => (c.semanticId === value ? [i] : []))
+    return this.controls.flatMap((c, i) => (c.semanticId === value && this.visible(c) ? [i] : []))
   }
 
   inspect() {
     return {
       state: this.state(),
-      controls: this.controls.map((c, i) => ({
+      controls: this.controls.flatMap((c, i) => (this.visible(c) ? [{
         element: this.handle(i), semanticId: c.semanticId, role: c.role, label: this.label(c),
-        traits: i === this.focus ? [...c.traits, 'focused'] : c.traits, rect: c.rect,
+        traits: i === this.focus ? [...c.traits, 'focused'] : c.traits, rect: this.rect(c),
         ...(c.value !== undefined && !c.traits.includes('secure') ? { value: c.value } : {}),
-      })),
+      }] : [])),
     }
   }
 
@@ -148,27 +167,58 @@ class Session {
       c.traits = c.traits.includes('selected') ? c.traits.filter((t) => t !== 'selected') : [...c.traits, 'selected']
       changed.add(c.semanticId)
     }
-    this.changed()
     const secure = c.traits.includes('secure')
-    const action = { kind, semanticId: c.semanticId, ...(text !== undefined && !secure ? { text } : {}), redacted: text !== undefined && secure }
+    this.record({ kind, semanticId: c.semanticId, ...(text !== undefined && !secure ? { text } : {}), redacted: text !== undefined && secure }, changed)
+  }
+
+  // Publishes a new frame and the action that made it, with its outcome.
+  record(action, changed) {
+    this.changed()
     const outcome = { changed: [...changed].sort(), ...(this.focus !== undefined ? { focus: this.controls[this.focus].semanticId } : {}) }
     this.publish('moonlight:scene.action', { state: this.state(), action, outcome })
   }
 
-  hitTest(x, y) {
-    const i = this.controls.findIndex(({ rect: r }) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height)
-    if (i < 0) fail('no such element', `no control at ${x},${y}`, { reason: 'missing-target' })
-    return i
+  // The controls under a point, a control before the container it scrolls in.
+  under(x, y) {
+    const hits = this.controls.flatMap((c, i) => {
+      const r = this.rect(c)
+      return this.visible(c) && x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height ? [i] : []
+    })
+    if (!hits.length) fail('no such element', `no control at ${x},${y}`, { reason: 'missing-target' })
+    return hits.sort((a, b) => (this.controls[b].container !== undefined) - (this.controls[a].container !== undefined))
+  }
+
+  hitTest(x, y) { return this.under(x, y)[0] }
+
+  // Scrolls the scroll container under a point, its offset held to its content.
+  scroll(x, y, deltaX, deltaY) {
+    if (![deltaX, deltaY].every(Number.isInteger)) fail('invalid argument', 'deltaX and deltaY must be integers')
+    const box = this.under(x, y).map((i) => this.controls[i]).map((c) => (c.traits.includes('scrollable') ? c : this.container(c))).find(Boolean)
+    if (!box) fail('element not interactable', `no scroll container at ${x},${y}`, { reason: 'not-scrollable' })
+    const content = this.controls.filter((c) => c.container === box.semanticId).map((c) => c.rect)
+    const clamp = (v, size) => Math.min(Math.max(v, 0), Math.max(0, size))
+    const was = this.offsets.get(box.semanticId) ?? { x: 0, y: 0 }
+    const now = {
+      x: clamp(was.x + deltaX, Math.max(...content.map((r) => r.x + r.width)) - (box.rect.x + box.rect.width)),
+      y: clamp(was.y + deltaY, Math.max(...content.map((r) => r.y + r.height)) - (box.rect.y + box.rect.height)),
+    }
+    this.offsets.set(box.semanticId, now)
+    this.record({ kind: 'scroll', semanticId: box.semanticId, deltaX, deltaY, redacted: false }, now.x !== was.x || now.y !== was.y ? [box.semanticId] : [])
   }
 
   performActions(sources) {
     for (const source of sources ?? []) {
       for (const a of source.actions ?? []) {
         if (source.type === 'pointer' && a.type === 'pointerMove') {
-          const origin = a.origin && typeof a.origin === 'object' ? this.controls[this.control(a.origin[ELEMENT_KEY])].rect : null
+          const origin = this.origin(a)
           this.pointer = origin ? { x: origin.x + origin.width / 2 + (a.x ?? 0), y: origin.y + origin.height / 2 + (a.y ?? 0) } : { x: a.x ?? 0, y: a.y ?? 0 }
         } else if (source.type === 'pointer' && a.type === 'pointerUp') {
           this.input(this.hitTest(this.pointer.x, this.pointer.y), 'press')
+        } else if (source.type === 'wheel' && a.type === 'scroll') {
+          const origin = this.origin(a)
+          const at = origin ? { x: origin.x + origin.width / 2 + (a.x ?? 0), y: origin.y + origin.height / 2 + (a.y ?? 0) } : { x: a.x, y: a.y }
+          if (![at.x, at.y].every(Number.isFinite)) fail('invalid argument', 'a scroll needs x and y')
+          this.scroll(at.x, at.y, a.deltaX, a.deltaY)
         } else if (source.type === 'key' && a.type === 'keyDown') {
           if (this.focus === undefined) fail('element not interactable', 'no control has focus')
           this.input(this.focus, 'key', a.value)
@@ -176,6 +226,9 @@ class Session {
       }
     }
   }
+
+  // The rect of an action's element origin, or null for the viewport.
+  origin(a) { return a.origin && typeof a.origin === 'object' ? this.rect(this.controls[this.control(a.origin[ELEMENT_KEY])]) : null }
 
   screenshot(rect) {
     const dark = this.variant.appearance === 'dark'
@@ -244,7 +297,7 @@ export async function startReferenceProvider({ port = 0, trace = [] } = {}) {
       const c = s.controls[s.control(p.elementId)]
       return c.traits.includes('secure') ? '' : c.value ?? s.label(c)
     },
-    'Get Element Rect': (p) => { const s = session(p.sessionId); return s.controls[s.control(p.elementId)].rect },
+    'Get Element Rect': (p) => { const s = session(p.sessionId); return s.rect(s.controls[s.control(p.elementId)]) },
     'Is Element Enabled': (p) => { const s = session(p.sessionId); return !s.controls[s.control(p.elementId)].traits.includes('disabled') },
     'Get Computed Role': (p) => { const s = session(p.sessionId); return s.controls[s.control(p.elementId)].role },
     'Get Computed Label': (p) => { const s = session(p.sessionId); return s.label(s.controls[s.control(p.elementId)]) },
@@ -257,7 +310,7 @@ export async function startReferenceProvider({ port = 0, trace = [] } = {}) {
     'Perform Actions': (p, body) => { session(p.sessionId).performActions(body?.actions); return null },
     'Release Actions': (p) => { session(p.sessionId); return null },
     'Take Screenshot': (p) => session(p.sessionId).screenshot(),
-    'Take Element Screenshot': (p) => { const s = session(p.sessionId); return s.screenshot(s.controls[s.control(p.elementId)].rect) },
+    'Take Element Screenshot': (p) => { const s = session(p.sessionId); return s.screenshot(s.rect(s.controls[s.control(p.elementId)])) },
     'List Scenarios': (p) => { session(p.sessionId); return { scenarios: [{ id: scenario.id, title: scenario.title, variants: scenario.variants }] } },
     'Select': (p, body) => {
       const s = session(p.sessionId)

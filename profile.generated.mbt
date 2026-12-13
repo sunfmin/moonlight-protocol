@@ -2,7 +2,7 @@
 
 ///|
 /// Version of the profile these bindings implement.
-pub let profile_version : String = "1.0"
+pub let profile_version : String = "1.1"
 
 ///|
 /// Prefix of every extension capability, command, event and locator strategy.
@@ -31,7 +31,7 @@ pub let capability_provider : String = "moonlight:provider"
 ///|
 /// Optional features a provider may support, as moonlight:features lists them.
 pub let features : ReadOnlyArray[String] = [
-  "discovery", "inspection", "frames", "reload", "actions", "screenshots",
+  "discovery", "inspection", "frames", "reload", "actions", "screenshots", "scrolling",
 ]
 
 ///|
@@ -95,6 +95,7 @@ pub(all) enum ActionKind {
   Type
   Key
   Press
+  Scroll
 }
 
 ///|
@@ -106,6 +107,7 @@ pub fn ActionKind::wire(self : ActionKind) -> String {
     Type => "type"
     Key => "key"
     Press => "press"
+    Scroll => "scroll"
   }
 }
 
@@ -118,6 +120,7 @@ pub fn ActionKind::from_wire(s : String) -> ActionKind? {
     "type" => Some(Type)
     "key" => Some(Key)
     "press" => Some(Press)
+    "scroll" => Some(Scroll)
     _ => None
   }
 }
@@ -146,6 +149,7 @@ pub(all) enum Reason {
   UnsupportedFeature
   VersionSkew
   UnknownScenario
+  NotScrollable
 }
 
 ///|
@@ -159,6 +163,7 @@ pub fn Reason::wire(self : Reason) -> String {
     UnsupportedFeature => "unsupported-feature"
     VersionSkew => "version-skew"
     UnknownScenario => "unknown-scenario"
+    NotScrollable => "not-scrollable"
   }
 }
 
@@ -173,6 +178,7 @@ pub fn Reason::from_wire(s : String) -> Reason? {
     "unsupported-feature" => Some(UnsupportedFeature)
     "version-skew" => Some(VersionSkew)
     "unknown-scenario" => Some(UnknownScenario)
+    "not-scrollable" => Some(NotScrollable)
     _ => None
   }
 }
@@ -584,6 +590,8 @@ pub(all) struct Action {
   kind : ActionKind
   semantic_id : String?
   text : String?
+  delta_x : Int32?
+  delta_y : Int32?
   redacted : Bool
 }
 
@@ -597,6 +605,12 @@ pub impl ToJson for Action with fn to_json(self) {
   if self.text is Some(v) {
     o["text"] = @json.to_json(v)
   }
+  if self.delta_x is Some(v) {
+    o["deltaX"] = @json.to_json(v)
+  }
+  if self.delta_y is Some(v) {
+    o["deltaY"] = @json.to_json(v)
+  }
   o["redacted"] = @json.to_json(self.redacted)
   Json::object(o)
 }
@@ -608,6 +622,8 @@ pub impl @json.FromJson for Action with fn from_json(json, path) {
     kind: required(o, "kind", path),
     semantic_id: optional(o, "semanticId", path),
     text: optional(o, "text", path),
+    delta_x: optional(o, "deltaX", path),
+    delta_y: optional(o, "deltaY", path),
     redacted: required(o, "redacted", path),
   }
 }

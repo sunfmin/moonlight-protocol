@@ -19,3 +19,15 @@ name = "conformance-scenario-everywhere"
 says = "Every provider ships the conformance scenario the profile source defines, so one suite runs against any of them."
 source = "docs/adr/0003-wire-mapping.md:19"
 check = ["test discovers and selects and resets scenarios while semantic IDs survive translation"]
+
+[[promise]]
+name = "scrolled-out-controls-leave-the-scene"
+says = "A control inside a scroll container is in the scene only while it overlaps the container's rect: Inspect, Find and hit testing see what a person sees, and the rect moves with the offset."
+source = "docs/adr/0005-scrolling.md:9"
+check = ["test scrolls a container with a wheel and brings off-screen rows into inspection"]
+
+[[promise]]
+name = "scroll-errors"
+says = "A point on no control is `no such element` (`missing-target`), as for a press; a point on controls outside every scroll container is `element not interactable` (`not-scrollable`)."
+source = "docs/adr/0005-scrolling.md:11"
+check = ["test scrolls a container with a wheel and brings off-screen rows into inspection"]

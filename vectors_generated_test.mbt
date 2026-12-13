@@ -170,6 +170,34 @@ test "vector: click action" {
 }
 
 ///|
+test "vector: scroll action" {
+  let input = @json.parse(
+    "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":4,\"frame\":4},\"action\":{\"kind\":\"scroll\",\"semanticId\":\"feed\",\"deltaX\":0,\"deltaY\":112,\"redacted\":false},\"outcome\":{\"changed\":[\"feed\"]}}",
+  )
+  let decoded : @moonlight_protocol.ActionRecord = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":4,\"frame\":4},\"action\":{\"kind\":\"scroll\",\"semanticId\":\"feed\",\"deltaX\":0,\"deltaY\":112,\"redacted\":false},\"outcome\":{\"changed\":[\"feed\"]}}",
+    ),
+  )
+}
+
+///|
+test "vector: not scrollable error" {
+  let input = @json.parse(
+    "{\"error\":\"element not interactable\",\"message\":\"no scroll container at 195,242\",\"stacktrace\":\"\",\"data\":{\"reason\":\"not-scrollable\"}}",
+  )
+  let decoded : @moonlight_protocol.ErrorValue = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"error\":\"element not interactable\",\"message\":\"no scroll container at 195,242\",\"stacktrace\":\"\",\"data\":{\"reason\":\"not-scrollable\"}}",
+    ),
+  )
+}
+
+///|
 test "vector: action rejects unknown kind" {
   let input = @json.parse("{\"kind\":\"teleport\",\"redacted\":false}")
   let decoded : @moonlight_protocol.Action? = Some(@json.from_json(input)) catch {

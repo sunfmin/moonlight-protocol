@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "A point on no control is `no such element` (`missing-target`), as for a press; a point on controls outside every scroll container is `element not interactable` (`not-scrollable`).",
+  "source": "docs/adr/0005-scrolling.md:11"
+}

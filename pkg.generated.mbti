@@ -37,6 +37,8 @@ pub(all) struct Action {
   kind : ActionKind
   semantic_id : String?
   text : String?
+  delta_x : Int32?
+  delta_y : Int32?
   redacted : Bool
 }
 pub impl @json.FromJson for Action
@@ -49,6 +51,7 @@ pub(all) enum ActionKind {
   Type
   Key
   Press
+  Scroll
 }
 pub fn ActionKind::from_wire(String) -> Self?
 pub fn ActionKind::wire(Self) -> String
@@ -171,6 +174,7 @@ pub(all) enum Reason {
   UnsupportedFeature
   VersionSkew
   UnknownScenario
+  NotScrollable
 }
 pub fn Reason::from_wire(String) -> Self?
 pub fn Reason::wire(Self) -> String
