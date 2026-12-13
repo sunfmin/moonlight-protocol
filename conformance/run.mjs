@@ -10,7 +10,9 @@ With --provider, runs against a live provider at that URL (its WebDriver root).
 --only runs the cases whose name contains the text.
 --list prints the case names, one per line.
 --serve runs only the reference provider on 127.0.0.1:<port>, until interrupted.
-Exits 0 when every case passes, 1 when one fails.`
+A case that needs another reference provider beside the one under test (a host with
+no iPhone, an older peer) is skipped against --provider, and says so.
+Exits 0 when every case passes or is skipped, 1 when one fails.`
 import { readFileSync, writeFileSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
 import { cases } from './suite.mjs'
@@ -45,13 +47,18 @@ console.log(`moonlight conformance: ${selected.length} cases against ${reference
 let failed = 0
 const t0 = performance.now()
 for (const [i, [name, run]] of selected.entries()) {
-  const ctx = { url, opened: [] }
+  const started = []
+  // start: another reference provider beside the one under test, only when that is the reference.
+  const start = reference && (async (options) => { const p = await startReferenceProvider(options); started.push(p); return p })
+  const ctx = { url, opened: [], start }
   const t = performance.now()
   let error
   try { await run(ctx) } catch (e) { error = e }
   for (const b of ctx.opened) await b.deleteSession().catch(() => {})
+  for (const p of started) await p.close()
   const ms = Math.round(performance.now() - t)
-  if (error) {
+  if (error?.skip) console.log(`ok ${i + 1} - ${name} # SKIP ${error.message}`)
+  else if (error) {
     failed++
     console.log(`not ok ${i + 1} - ${name} (${ms} ms)\n  ${String(error.stack ?? error).split('\n').slice(0, 4).join('\n  ')}`)
   } else console.log(`ok ${i + 1} - ${name} (${ms} ms)`)

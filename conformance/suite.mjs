@@ -1,8 +1,10 @@
 // The conformance cases. Each drives a provider through the pinned WebdriverIO
 // client; error data, which WebdriverIO does not surface, is read over raw HTTP.
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { remote, attach } from 'webdriverio'
-import { profile, ELEMENT_KEY, addExtensionCommands } from './profile.mjs'
+import { profile, ELEMENT_KEY, addExtensionCommands, satisfies, verify } from './profile.mjs'
+import { MAC_ONLY_HOSTS } from './provider.mjs'
 
 const SEMANTIC = profile.locatorStrategies[0].name
 const scenario = profile.conformanceScenario
@@ -50,11 +52,76 @@ async function until(what, cond, ms = 3000) {
   }
 }
 
+const IOS = { platform: 'ios', deviceFamily: 'iphone' }
+const IPADOS = { platform: 'ipados', deviceFamily: 'ipad' }
+const MACOS = { platform: 'macos', deviceFamily: 'mac' }
+
+// Another reference provider beside the one under test; the case is skipped against --provider.
+function reference(ctx, options) {
+  if (!ctx.start) throw Object.assign(new Error('needs a second reference provider'), { skip: true })
+  return ctx.start(options)
+}
+
+// A capture's image checked against its own record: digest and pixel size.
+function checkImage(capture) {
+  const png = Buffer.from(capture.image, 'base64')
+  assert.equal(capture.digest, `sha256:${createHash('sha256').update(png).digest('hex')}`)
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [capture.pixelWidth, capture.pixelHeight])
+}
+
+// New Session with a target over raw HTTP, expected to fail with target-unavailable.
+async function refusesTarget(ctx, target) {
+  const { value: status } = await wire(ctx, 'GET', '/status')
+  const { status: code, value } = await wire(ctx, 'POST', '/session', { capabilities: { alwaysMatch: { 'moonlight:profile': profile.version, 'moonlight:target': target } } })
+  assert.deepEqual([code, value.error, value.data?.reason], [500, 'session not created', 'target-unavailable'], value.message)
+  assert.deepEqual(value.data.runtimes, status['moonlight:runtimes'])
+  assert.ok(value.message.includes(target.deviceFamily), `the remedy names the host to connect: ${value.message}`)
+  await assert.rejects(open(ctx, { 'moonlight:target': target }))
+}
+
+// Binds a session to the target when the provider has a runtime that serves it, and
+// holds the target and runtime through select, reload and reset, in every state,
+// inspection, frame event and capture; a provider without one refuses the target.
+async function bindsTarget(ctx, target) {
+  const { value: status } = await wire(ctx, 'GET', '/status')
+  if (!(status['moonlight:runtimes'] ?? []).some((r) => satisfies(r, target))) return refusesTarget(ctx, target)
+  const b = await open(ctx, { 'moonlight:target': target })
+  assert.deepEqual(b.capabilities['moonlight:target'], target)
+  const runtime = b.capabilities['moonlight:runtime']
+  assert.ok(satisfies(runtime, target), `${JSON.stringify(runtime)} serves ${JSON.stringify(target)}`)
+  await b.sessionSubscribe({ events: ['moonlight:scene.frame'] })
+  const first = await b.moonlightCapture()
+  checkImage(first)
+  assert.equal(verify(target, first, await b.moonlightGetState()), null)
+
+  const states = [first.state, await b.moonlightSelect(scenario.id, zh), await b.moonlightReload(), await b.moonlightReset()]
+  await b.elementClick(ref(await find(b, 'row:42')))
+  await until('the frame events', () => frames(b).length >= 4)
+  const latest = await b.moonlightGetState()
+  states.push(latest, (await b.moonlightInspect()).state, ...b.events.map((e) => e.params))
+  for (const s of states) assert.deepEqual([s.observation.target, s.observation.runtime], [target, runtime], 'target and runtime hold for the whole session')
+  assert.equal(verify(target, first, latest), 'stale-observation')
+  const now = await b.moonlightCapture()
+  checkImage(now)
+  assert.deepEqual(now.state.variant, zh)
+  assert.equal(verify(target, now, latest), null)
+
+  await b.moonlightSelect(scenario.id, en, target)
+  const other = target.platform === MACOS.platform ? IOS : MACOS
+  const sw = await wire(ctx, 'POST', `/session/${b.sessionId}/moonlight/select`, { scenario: scenario.id, target: other })
+  assert.deepEqual([sw.status, sw.value.error, sw.value.data?.reason], [400, 'invalid argument', 'target-switch'])
+  assert.deepEqual((await b.moonlightGetState()).observation.target, target)
+}
+
 const find = (b, id) => b.findElement(SEMANTIC, id)
 const ref = (el) => el[ELEMENT_KEY]
 const frames = (b) => b.events.filter((e) => e.method === 'moonlight:scene.frame').map((e) => e.params.frame)
 
 export const cases = [
+  ['judges captures as the profile\'s shared verifications say', async () => {
+    for (const v of profile.verifications) assert.equal(verify(v.target, v.capture, v.latest), v.expect, v.name)
+  }],
+
   ['status advertises the profile before any session', async (ctx) => {
     const { status, value } = await wire(ctx, 'GET', '/status')
     assert.equal(status, 200)
@@ -330,6 +397,72 @@ export const cases = [
     assert.deepEqual([unsupported.status, unsupported.value.error, unsupported.value.data.reason], [500, 'unsupported operation', 'unsupported-feature'])
     const unknown = await wire(ctx, 'GET', `/session/${b.sessionId}/moonlight/teleport`)
     assert.deepEqual([unknown.status, unknown.value.error], [404, 'unknown command'])
+  }],
+
+  ['binds an iOS target only to an iPhone running on device', (ctx) => bindsTarget(ctx, IOS)],
+  ['binds an iPadOS target only to an iPad running on device', (ctx) => bindsTarget(ctx, IPADOS)],
+  ['binds a macOS target only to a Mac running on device', (ctx) => bindsTarget(ctx, MACOS)],
+
+  ['refuses a target no runtime serves and names the runtimes it has', async (ctx) => {
+    const { value: status } = await wire(ctx, 'GET', '/status')
+    const absent = [{ platform: 'android', deviceFamily: 'phone' }, { platform: 'moonlight-absent', deviceFamily: 'none' }]
+      .find((t) => !status['moonlight:runtimes'].some((r) => satisfies(r, t)))
+    await refusesTarget(ctx, absent)
+    const malformed = await wire(ctx, 'POST', '/session', { capabilities: { alwaysMatch: { 'moonlight:target': { platform: 'ios' } } } })
+    assert.deepEqual([malformed.status, malformed.value.error], [400, 'invalid argument'])
+  }],
+
+  ['never serves an iOS or iPadOS target from a Mac, its compatibility mode or a simulator', async (ctx) => {
+    const mac = await reference(ctx, { hosts: MAC_ONLY_HOSTS })
+    const at = { ...ctx, url: mac.url }
+    for (const target of [IOS, IPADOS]) await refusesTarget(at, target)
+    const b = await open(at, { 'moonlight:target': MACOS })
+    assert.deepEqual(b.capabilities['moonlight:runtime'], MAC_ONLY_HOSTS[0].runtime)
+  }],
+
+  ['tells a Mac capture from an iPhone capture with identical pixels', async (ctx) => {
+    const mac = await reference(ctx, { hosts: MAC_ONLY_HOSTS })
+    const phone = await open(ctx, { 'moonlight:target': IOS })
+    const desk = await open({ ...ctx, url: mac.url }, { 'moonlight:target': MACOS })
+    const [a, b] = [await phone.moonlightCapture(), await desk.moonlightCapture()]
+    for (const c of [a, b]) checkImage(c)
+    assert.deepEqual([b.image, b.digest, b.pixelWidth, b.pixelHeight], [a.image, a.digest, a.pixelWidth, a.pixelHeight], 'the pixels are identical')
+    assert.equal(verify(IOS, a), null)
+    assert.equal(verify(IOS, b), 'target-mismatch')
+    assert.equal(verify(MACOS, b), null)
+  }],
+
+  ['binds no target to a session started without one', async (ctx) => {
+    const b = await open(ctx)
+    const runtime = b.capabilities['moonlight:runtime']
+    assert.equal(b.capabilities['moonlight:target'], undefined)
+    const capture = await b.moonlightCapture()
+    checkImage(capture)
+    assert.deepEqual(capture.state.observation.runtime, runtime)
+    assert.equal(capture.state.observation.target, undefined)
+    const own = { platform: runtime.platform, deviceFamily: runtime.deviceFamily }
+    assert.equal(verify(own, capture), 'target-mismatch', 'an unbound capture satisfies no target, not even its own runtime\'s')
+    const sw = await wire(ctx, 'POST', `/session/${b.sessionId}/moonlight/select`, { scenario: scenario.id, target: own })
+    assert.deepEqual([sw.status, sw.value.error, sw.value.data?.reason], [400, 'invalid argument', 'target-switch'])
+  }],
+
+  ['reads an older provider\'s observations as unknown provenance', async (ctx) => {
+    const old = await reference(ctx, { legacy: true })
+    const at = { ...ctx, url: old.url }
+    const { value: status } = await wire(at, 'GET', '/status')
+    assert.deepEqual([status['moonlight:profiles'], status['moonlight:runtimes']], [['1.1'], undefined])
+    const skew = await wire(at, 'POST', '/session', { capabilities: { alwaysMatch: { 'moonlight:profile': profile.version, 'moonlight:target': IOS } } })
+    assert.deepEqual([skew.status, skew.value.data.reason], [500, 'version-skew'])
+    const b = await open(at, { 'moonlight:profile': '1', 'moonlight:target': IOS })
+    assert.equal(b.capabilities['moonlight:profile'], '1.1')
+    assert.equal(b.capabilities['moonlight:runtime'], undefined, 'an older provider ignores the target')
+    await b.elementClick(ref(await find(b, 'row:42')))
+    const state = await b.moonlightGetState()
+    assert.equal(state.observation, undefined)
+    await rejects(b.moonlightCapture(), 'unknown command')
+    const png = Buffer.from(await b.takeScreenshot(), 'base64')
+    const legacy = { state, image: png.toString('base64'), digest: `sha256:${createHash('sha256').update(png).digest('hex')}`, pixelWidth: png.readUInt32BE(16), pixelHeight: png.readUInt32BE(20) }
+    assert.equal(verify(IOS, legacy, state), 'unknown-provenance')
   }],
 
   ['tears one session down without touching another', async (ctx) => {
