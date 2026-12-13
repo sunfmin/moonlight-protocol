@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "WebdriverIO 10.2.0 asks for it while starting every session and fails without it, and it names no desktop window.",
+  "source": "docs/adr/0003-wire-mapping.md:13",
+  "why": "a statement about WebdriverIO's behaviour or guidance to consumers, not a behaviour this system promises"
+}

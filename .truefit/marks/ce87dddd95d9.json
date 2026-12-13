@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Consumers pin a commit, never a branch: Swift with `.package(url:revision:)`, MoonBit with a git submodule at the commit joined by `moon work`, because a MoonBit module imports only registry versions, and the conformance runner with `npx --package=github:sunfmin/moonlight-protocol#<commit>`. A registry release can follow without changing the source.",
+  "source": "docs/adr/0004-one-source-and-conformance.md:11",
+  "why": "a statement about WebdriverIO's behaviour or guidance to consumers, not a behaviour this system promises"
+}

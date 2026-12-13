@@ -1,0 +1,304 @@
+// The conformance cases. Each drives a provider through the pinned WebdriverIO
+// client; error data, which WebdriverIO does not surface, is read over raw HTTP.
+import assert from 'node:assert/strict'
+import { remote, attach } from 'webdriverio'
+import { profile, ELEMENT_KEY, addExtensionCommands } from './profile.mjs'
+
+const SEMANTIC = profile.locatorStrategies[0].name
+const scenario = profile.conformanceScenario
+const [en, zh] = scenario.variants
+
+// Opens a session through WebdriverIO, with the profile's extension commands added.
+async function open(ctx, capabilities = {}) {
+  const u = new URL(ctx.url)
+  const browser = await remote({
+    protocol: u.protocol.slice(0, -1), hostname: u.hostname, port: Number(u.port), path: u.pathname,
+    logLevel: 'silent', connectionRetryCount: 0,
+    capabilities: { webSocketUrl: true, 'moonlight:profile': profile.version, 'moonlight:scenario': scenario.id, ...capabilities },
+  })
+  ctx.opened.push(browser)
+  const events = []
+  for (const e of profile.bidi.events) browser.on(e.name, (params) => events.push({ method: e.name, params }))
+  browser.events = events
+  return addExtensionCommands(browser)
+}
+
+// One Classic command over raw HTTP: { status, value }.
+async function wire(ctx, method, path, body) {
+  const res = await fetch(new URL(path.replace(/^\//, ''), ctx.url.endsWith('/') ? ctx.url : `${ctx.url}/`), {
+    method, headers: { 'content-type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  })
+  return { status: res.status, value: (await res.json()).value }
+}
+
+// The error code a command ended with. WebdriverIO throws a Classic error named by
+// its code, throws a BiDi error with the code in its message, and resolves a
+// Classic no such element with the error value itself.
+async function rejects(promise, code) {
+  const out = await promise.then((value) => ({ value }), (error) => ({ error }))
+  const got = out.error
+    ? /failed with error: ([a-z ]+) - /.exec(out.error.message)?.[1] ?? out.error.name
+    : out.value?.error
+  assert.equal(got, code, out.error?.message ?? `resolved ${JSON.stringify(out.value)}`)
+}
+
+async function until(what, cond, ms = 3000) {
+  const end = Date.now() + ms
+  while (!cond()) {
+    if (Date.now() > end) assert.fail(`timed out waiting for ${what}`)
+    await new Promise((r) => setTimeout(r, 10))
+  }
+}
+
+const find = (b, id) => b.findElement(SEMANTIC, id)
+const ref = (el) => el[ELEMENT_KEY]
+const frames = (b) => b.events.filter((e) => e.method === 'moonlight:scene.frame').map((e) => e.params.frame)
+
+export const cases = [
+  ['status advertises the profile before any session', async (ctx) => {
+    const { status, value } = await wire(ctx, 'GET', '/status')
+    assert.equal(status, 200)
+    assert.equal(value.ready, true)
+    assert.ok(value['moonlight:profiles'].includes(profile.version))
+    assert.equal(typeof value['moonlight:provider'], 'string')
+  }],
+
+  ['negotiates MAJOR or MAJOR.MINOR or no version to the version in force', async (ctx) => {
+    const major = profile.version.split('.')[0]
+    for (const asked of [major, profile.version, undefined]) {
+      const b = await open(ctx, { 'moonlight:profile': asked })
+      assert.equal(b.capabilities['moonlight:profile'], profile.version)
+      await b.deleteSession()
+    }
+  }],
+
+  ['refuses version skew with the versions it serves', async (ctx) => {
+    const [major, minor] = profile.version.split('.').map(Number)
+    for (const asked of [`${major + 1}`, `${major}.${minor + 1}`, `${major - 1}.0`]) {
+      await assert.rejects(open(ctx, { 'moonlight:profile': asked }))
+      const { status, value } = await wire(ctx, 'POST', '/session', { capabilities: { alwaysMatch: { 'moonlight:profile': asked } } })
+      assert.equal(status, 500)
+      assert.equal(value.data.reason, 'version-skew')
+      assert.ok(value.data.supported.includes(profile.version))
+    }
+  }],
+
+  ['ignores unknown optional features and answers what it supports', async (ctx) => {
+    const b = await open(ctx, { 'moonlight:features': ['frames', 'teleport'], 'moonlight:teleport': true })
+    const features = b.capabilities['moonlight:features']
+    assert.ok(!features.includes('teleport'))
+    for (const f of features) assert.ok(profile.features.includes(f), `unknown feature ${f}`)
+    for (const f of profile.features) assert.ok(features.includes(f), `conformance needs ${f}`)
+  }],
+
+  ['discovers and selects and resets scenarios while semantic IDs survive translation', async (ctx) => {
+    const b = await open(ctx)
+    const { scenarios } = await b.moonlightListScenarios()
+    const listed = scenarios.find((s) => s.id === scenario.id)
+    assert.ok(listed, 'the conformance scenario is listed')
+    for (const v of scenario.variants) assert.ok(listed.variants.some((x) => JSON.stringify(x) === JSON.stringify(v)))
+    const before = await b.moonlightGetState()
+    assert.deepEqual(before.variant, en)
+    assert.equal(await b.getElementComputedLabel(ref(await find(b, 'submit'))), scenario.controls.find((c) => c.semanticId === 'submit').labels.en)
+
+    const after = await b.moonlightSelect(scenario.id, zh)
+    assert.deepEqual(after.variant, zh)
+    assert.ok(after.generation > before.generation)
+    assert.equal(await b.getElementComputedLabel(ref(await find(b, 'submit'))), scenario.controls.find((c) => c.semanticId === 'submit').labels['zh-Hans'])
+    await rejects(b.moonlightSelect('no.such.scenario'), 'invalid argument')
+
+    await b.elementSendKeys(ref(await find(b, 'name')), 'alice')
+    const reset = await b.moonlightReset()
+    assert.ok(reset.generation > after.generation)
+    assert.deepEqual(reset.variant, zh)
+    assert.equal(await b.getElementText(ref(await find(b, 'name'))), '')
+  }],
+
+  ['interacts by semantic ID and reports actions and outcomes', async (ctx) => {
+    const b = await open(ctx)
+    await b.sessionSubscribe({ events: ['moonlight:scene.action'] })
+    await b.elementSendKeys(ref(await find(b, 'name')), 'alice')
+    await b.elementSendKeys(ref(await find(b, 'secret')), 'hunter2')
+    const submit = ref(await find(b, 'submit'))
+    assert.equal(await b.isElementSelected(submit), false)
+    await b.elementClick(submit)
+    assert.equal(await b.getElementText(ref(await find(b, 'status'))), 'Signed in as alice')
+    assert.equal(await b.isElementSelected(submit), true)
+    assert.equal(await b.getElementComputedRole(submit), 'button')
+    assert.equal(await b.isElementEnabled(ref(await find(b, 'archived'))), false)
+    await rejects(b.elementClick(ref(await find(b, 'archived'))), 'element not interactable')
+
+    await until('three actions', () => b.events.filter((e) => e.method === 'moonlight:scene.action').length >= 3)
+    const actions = b.events.filter((e) => e.method === 'moonlight:scene.action').map((e) => e.params)
+    assert.deepEqual(actions[0].action, { kind: 'type', semanticId: 'name', text: 'alice', redacted: false })
+    assert.deepEqual(actions[1].action, { kind: 'type', semanticId: 'secret', redacted: true })
+    assert.deepEqual(actions[2].action, { kind: 'click', semanticId: 'submit', redacted: false })
+    assert.deepEqual(actions[2].outcome.changed, ['status', 'submit'])
+    assert.ok(!JSON.stringify(b.events).includes('hunter2'), 'sensitive text never leaves the provider')
+
+    const { controls, state } = await b.moonlightInspect()
+    assert.equal(state.frame, actions[2].state.frame)
+    const secret = controls.find((c) => c.semanticId === 'secret')
+    assert.equal(secret.value, undefined)
+    assert.ok(secret.traits.includes('secure'))
+    assert.equal(await b.getElementText(secret.element), '')
+    assert.equal(controls.find((c) => c.semanticId === 'name').value, 'alice')
+  }],
+
+  ['resolves a pointer press to the semantic target under it', async (ctx) => {
+    const b = await open(ctx)
+    await b.sessionSubscribe({ events: ['moonlight:scene.action'] })
+    const r = scenario.controls.find((c) => c.semanticId === 'row:7').rect
+    await b.performActions([{ type: 'pointer', id: 'finger', parameters: { pointerType: 'touch' }, actions: [
+      { type: 'pointerMove', duration: 0, x: r.x + 10, y: r.y + 10 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 },
+    ] }])
+    await b.releaseActions()
+    await until('the press', () => b.events.some((e) => e.method === 'moonlight:scene.action'))
+    assert.deepEqual(b.events.find((e) => e.method === 'moonlight:scene.action').params.action, { kind: 'press', semanticId: 'row:7', redacted: false })
+    assert.equal(await b.isElementSelected(ref(await find(b, 'row:7'))), true)
+  }],
+
+  ['takes screenshots of the scene and of one control', async (ctx) => {
+    const b = await open(ctx)
+    const png = Buffer.from(await b.takeScreenshot(), 'base64')
+    assert.equal(png.subarray(1, 4).toString(), 'PNG')
+    const el = Buffer.from(await b.takeElementScreenshot(ref(await find(b, 'submit'))), 'base64')
+    assert.equal(el.subarray(1, 4).toString(), 'PNG')
+    assert.ok(png.readUInt32BE(16) * png.readUInt32BE(20) > el.readUInt32BE(16) * el.readUInt32BE(20), 'a control is smaller than its scene')
+  }],
+
+  ['subscribes to frames of its own session by event or by module', async (ctx) => {
+    const b = await open(ctx)
+    const { subscription } = await b.sessionSubscribe({ events: ['moonlight:scene.frame'] })
+    const start = (await b.moonlightGetState()).frame
+    await b.elementClick(ref(await find(b, 'row:42')))
+    await b.elementClick(ref(await find(b, 'row:42')))
+    await until('two frames', () => frames(b).length >= 2)
+    assert.deepEqual(frames(b), [start + 1, start + 2])
+    await b.sessionUnsubscribe({ subscriptions: [subscription] })
+    await b.sessionSubscribe({ events: ['moonlight:scene'] })
+    await b.elementClick(ref(await find(b, 'row:42')))
+    await until('the module frame', () => frames(b).length >= 3)
+    assert.equal(frames(b)[2], start + 3)
+  }],
+
+  ['detects lost events by a frame gap and resynchronizes', async (ctx) => {
+    const b = await open(ctx)
+    const { subscription } = await b.sessionSubscribe({ events: ['moonlight:scene.frame'] })
+    await b.elementClick(ref(await find(b, 'row:42')))
+    await until('a frame', () => frames(b).length === 1)
+    await b.sessionUnsubscribe({ subscriptions: [subscription] })
+    await b.elementClick(ref(await find(b, 'row:7')))
+    await b.sessionSubscribe({ events: ['moonlight:scene.frame'] })
+    await b.elementClick(ref(await find(b, 'row:7')))
+    await until('a second frame', () => frames(b).length === 2)
+    const [seen, next] = frames(b)
+    assert.ok(next > seen + 1, `a gap shows the lost frame: ${seen} then ${next}`)
+    const state = await b.moonlightGetState()
+    assert.equal(state.frame, next)
+    const { state: inspected } = await b.moonlightInspect()
+    assert.deepEqual(inspected, state)
+  }],
+
+  ['makes handles stale after reload and announces the new generation', async (ctx) => {
+    const b = await open(ctx)
+    await b.sessionSubscribe({ events: ['moonlight:scene.reloaded'] })
+    const name = ref(await find(b, 'name'))
+    await b.elementSendKeys(name, 'bob')
+    const before = await b.moonlightGetState()
+    const after = await b.moonlightReload()
+    assert.equal(after.generation, before.generation + 1)
+    await rejects(b.elementClick(name), 'stale element reference')
+    const { status, value } = await wire(ctx, 'POST', `/session/${b.sessionId}/element/${name}/click`, {})
+    assert.equal(status, 404)
+    assert.equal(value.data.reason, 'stale-generation')
+    await until('the reload event', () => b.events.some((e) => e.method === 'moonlight:scene.reloaded'))
+    const event = b.events.find((e) => e.method === 'moonlight:scene.reloaded').params
+    assert.equal(event.previousGeneration, before.generation)
+    assert.equal(event.state.generation, after.generation)
+    assert.equal(await b.getElementText(ref(await find(b, 'name'))), 'bob')
+  }],
+
+  ['refuses foreign handles from another session', async (ctx) => {
+    const a = await open(ctx)
+    const b = await open(ctx)
+    const theirs = ref(await find(a, 'submit'))
+    await rejects(b.elementClick(theirs), 'no such element')
+    const { status, value } = await wire(ctx, 'POST', `/session/${b.sessionId}/element/${theirs}/click`, {})
+    assert.equal(status, 404)
+    assert.equal(value.data.reason, 'foreign-handle')
+    assert.equal(await a.isElementSelected(theirs), false)
+  }],
+
+  ['reports duplicate and missing semantic targets explicitly', async (ctx) => {
+    const b = await open(ctx)
+    await rejects(find(b, 'twin'), 'invalid selector')
+    const twins = await b.findElements(SEMANTIC, 'twin')
+    assert.equal(twins.length, 2)
+    assert.notEqual(ref(twins[0]), ref(twins[1]))
+    const dup = await wire(ctx, 'POST', `/session/${b.sessionId}/element`, { using: SEMANTIC, value: 'twin' })
+    assert.deepEqual([dup.status, dup.value.data], [400, { reason: 'ambiguous-target', matches: 2 }])
+    const missing = await wire(ctx, 'POST', `/session/${b.sessionId}/element`, { using: SEMANTIC, value: 'nothing' })
+    assert.deepEqual([missing.status, missing.value.error, missing.value.data.reason], [404, 'no such element', 'missing-target'])
+    assert.deepEqual(await b.findElements(SEMANTIC, 'nothing'), [])
+  }],
+
+  ['keeps focus and input and events isolated between simultaneous sessions', async (ctx) => {
+    const [a, b] = await Promise.all([open(ctx), open(ctx)])
+    await Promise.all([a.sessionSubscribe({ events: ['moonlight:scene'] }), b.sessionSubscribe({ events: ['moonlight:scene'] })])
+    await Promise.all([
+      (async () => { await a.elementSendKeys(ref(await find(a, 'name')), 'ann') })(),
+      (async () => { await b.elementSendKeys(ref(await find(b, 'secret')), 'pw') })(),
+    ])
+    const [fa, fb] = await Promise.all([a.getActiveElement(), b.getActiveElement()])
+    assert.equal(await a.getElementComputedLabel(ref(fa)), 'Name')
+    assert.equal(await b.getElementComputedLabel(ref(fb)), 'Password')
+    assert.equal(await b.getElementText(ref(await find(b, 'name'))), '')
+    await until('both actions', () => [a, b].every((x) => x.events.some((e) => e.method === 'moonlight:scene.action')))
+    for (const [x, other] of [[a, b], [b, a]]) {
+      const session = (e) => e.params.state?.session ?? e.params.session
+      assert.ok(x.events.every((e) => session(e) === x.sessionId), 'events of this session only')
+      assert.ok(!x.events.some((e) => session(e) === other.sessionId))
+    }
+    await a.moonlightReset()
+    assert.equal((await b.moonlightInspect()).controls.find((c) => c.semanticId === 'secret').traits.includes('focused'), true)
+  }],
+
+  ['attaches a second WebdriverIO client to a running session', async (ctx) => {
+    const a = await open(ctx)
+    const u = new URL(ctx.url)
+    const attached = addExtensionCommands(await attach({
+      sessionId: a.sessionId, capabilities: a.capabilities, logLevel: 'silent', connectionRetryCount: 0,
+      options: { protocol: u.protocol.slice(0, -1), hostname: u.hostname, port: Number(u.port), path: u.pathname },
+    }))
+    await attached.elementSendKeys(ref(await find(attached, 'name')), 'via-attach')
+    assert.equal(await a.getElementText(ref(await find(a, 'name'))), 'via-attach')
+    assert.deepEqual(await attached.moonlightGetState(), await a.moonlightGetState())
+  }],
+
+  ['refuses features outside the profile with defined errors', async (ctx) => {
+    const b = await open(ctx)
+    await rejects(b.navigateTo('https://example.com'), 'unsupported operation')
+    await rejects(b.getPageSource(), 'unsupported operation')
+    await rejects(b.executeScript('return 1', []), 'unsupported operation')
+    await rejects(b.findElement('css selector', 'button'), 'invalid argument')
+    await rejects(b.browsingContextGetTree({}), 'unknown command')
+    await rejects(b.sessionSubscribe({ events: ['browsingContext.load'] }), 'invalid argument')
+    const unsupported = await wire(ctx, 'GET', `/session/${b.sessionId}/source`)
+    assert.deepEqual([unsupported.status, unsupported.value.error, unsupported.value.data.reason], [500, 'unsupported operation', 'unsupported-feature'])
+    const unknown = await wire(ctx, 'GET', `/session/${b.sessionId}/moonlight/teleport`)
+    assert.deepEqual([unknown.status, unknown.value.error], [404, 'unknown command'])
+  }],
+
+  ['tears one session down without touching another', async (ctx) => {
+    const [a, b] = await Promise.all([open(ctx), open(ctx)])
+    await b.sessionSubscribe({ events: ['moonlight:scene.frame'] })
+    const id = a.sessionId
+    await a.deleteSession()
+    const gone = await wire(ctx, 'GET', `/session/${id}/moonlight/state`)
+    assert.deepEqual([gone.status, gone.value.error], [404, 'invalid session id'])
+    await b.elementClick(ref(await find(b, 'row:42')))
+    await until('a frame after teardown', () => frames(b).length === 1)
+    assert.equal((await b.moonlightGetState()).session, b.sessionId)
+  }],
+]

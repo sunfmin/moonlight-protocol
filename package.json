@@ -1,0 +1,26 @@
+{
+  "name": "moonlight-protocol",
+  "version": "1.0.0",
+  "description": "The Moonlight WebDriver profile: its machine-readable definition, reference provider and WebdriverIO conformance suite.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": "github:sunfmin/moonlight-protocol",
+  "bin": {
+    "moonlight-conformance": "conformance/run.mjs"
+  },
+  "files": [
+    "profile/",
+    "conformance/"
+  ],
+  "scripts": {
+    "generate": "node tools/generate.mjs",
+    "conformance": "node conformance/run.mjs"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "webdriverio": "10.2.0",
+    "ws": "8.18.3"
+  }
+}

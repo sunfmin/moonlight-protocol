@@ -1,1 +1,8 @@
-// Shared types for the Moonlight WebDriver profile.
+// Shared types for the Moonlight WebDriver profile, generated from profile/moonlight.profile.json.
+import {
+  "moonbitlang/core/json",
+}
+
+import {
+  "moonbitlang/core/json",
+} for "test"

@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "Errors use the WebDriver codes and HTTP statuses, never new codes.",
+  "source": "docs/adr/0003-wire-mapping.md:7"
+}

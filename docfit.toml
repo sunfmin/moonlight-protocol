@@ -2,3 +2,4 @@
 "README.md" = "readme"
 "GLOSSARY.md" = "glossary"
 "docs/adr/*.md" = "adr"
+"profile/SUPPORT.md" = "product"

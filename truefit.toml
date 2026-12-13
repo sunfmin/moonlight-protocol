@@ -1,2 +1,21 @@
 [promises]
 sources = ["docs/adr/*.md"]
+tests = "node conformance/run.mjs --list"
+
+[[promise]]
+name = "standard-error-codes"
+says = "Errors use the WebDriver codes and HTTP statuses, never new codes."
+source = "docs/adr/0003-wire-mapping.md:7"
+check = ["test refuses features outside the profile with defined errors, reports duplicate and missing semantic targets explicitly, refuses foreign handles from another session, makes handles stale after reload and announces the new generation"]
+
+[[promise]]
+name = "stale-and-ambiguous-handles"
+says = "A handle of an earlier generation is `stale element reference` (`stale-generation`). A semantic ID matching several controls is `invalid selector` (`ambiguous-target`) on Find Element, while Find Elements returns every match."
+source = "docs/adr/0003-wire-mapping.md:7"
+check = ["test makes handles stale after reload and announces the new generation, reports duplicate and missing semantic targets explicitly"]
+
+[[promise]]
+name = "conformance-scenario-everywhere"
+says = "Every provider ships the conformance scenario the profile source defines, so one suite runs against any of them."
+source = "docs/adr/0003-wire-mapping.md:19"
+check = ["test discovers and selects and resets scenarios while semantic IDs survive translation"]

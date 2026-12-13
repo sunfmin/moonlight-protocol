@@ -1,11 +1,246 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "sunfmin/moonlight_protocol"
 
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
 // Values
+pub let capability_features : String
+
+pub let capability_profile : String
+
+pub let capability_provider : String
+
+pub let capability_scenario : String
+
+pub let event_action : String
+
+pub let event_frame : String
+
+pub let event_reloaded : String
+
+pub let features : ReadOnlyArray[String]
+
+pub let profile_version : String
+
+pub let semantic_id_strategy : String
+
+pub let vendor_prefix : String
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Action {
+  kind : ActionKind
+  semantic_id : String?
+  text : String?
+  redacted : Bool
+}
+pub impl @json.FromJson for Action
+pub impl @json.ToJson for Action
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ActionKind {
+  Click
+  Clear
+  Type
+  Key
+  Press
+}
+pub fn ActionKind::from_wire(String) -> Self?
+pub fn ActionKind::wire(Self) -> String
+pub impl @json.FromJson for ActionKind
+pub impl @json.ToJson for ActionKind
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ActionRecord {
+  state : SceneState
+  action : Action
+  outcome : Outcome
+}
+pub impl @json.FromJson for ActionRecord
+pub impl @json.ToJson for ActionRecord
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Appearance {
+  Light
+  Dark
+}
+pub fn Appearance::from_wire(String) -> Self?
+pub fn Appearance::wire(Self) -> String
+pub impl @json.FromJson for Appearance
+pub impl @json.ToJson for Appearance
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Control {
+  element : String
+  semantic_id : String
+  role : String
+  label : String
+  traits : Array[String]
+  rect : Rect
+  value : String?
+}
+pub impl @json.FromJson for Control
+pub impl @json.ToJson for Control
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ErrorCode {
+  InvalidArgument
+  InvalidSelector
+  InvalidSessionId
+  NoSuchElement
+  StaleElementReference
+  ElementNotInteractable
+  SessionNotCreated
+  UnknownCommand
+  UnsupportedOperation
+  UnknownError
+}
+pub fn ErrorCode::from_wire(String) -> Self?
+pub fn ErrorCode::http_status(Self) -> Int32
+pub fn ErrorCode::wire(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ErrorData {
+  reason : Reason
+  matches : Int32?
+  generation : Int32?
+  supported : Array[String]?
+}
+pub impl @json.FromJson for ErrorData
+pub impl @json.ToJson for ErrorData
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ErrorValue {
+  error : String
+  message : String
+  stacktrace : String
+  data : ErrorData?
+}
+pub impl @json.FromJson for ErrorValue
+pub impl @json.ToJson for ErrorValue
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Extension {
+  ListScenarios
+  Select
+  Reset
+  Reload
+  GetState
+  Inspect
+}
+pub fn Extension::http_method(Self) -> String
+pub fn Extension::path(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Inspection {
+  state : SceneState
+  controls : Array[Control]
+}
+pub impl @json.FromJson for Inspection
+pub impl @json.ToJson for Inspection
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Outcome {
+  changed : Array[String]
+  focus : String?
+}
+pub impl @json.FromJson for Outcome
+pub impl @json.ToJson for Outcome
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ProviderStatus {
+  ready : Bool
+  message : String
+  moonlight_provider : String
+  moonlight_profiles : Array[String]
+}
+pub impl @json.FromJson for ProviderStatus
+pub impl @json.ToJson for ProviderStatus
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Reason {
+  AmbiguousTarget
+  MissingTarget
+  ForeignHandle
+  StaleGeneration
+  UnsupportedFeature
+  VersionSkew
+  UnknownScenario
+}
+pub fn Reason::from_wire(String) -> Self?
+pub fn Reason::wire(Self) -> String
+pub impl @json.FromJson for Reason
+pub impl @json.ToJson for Reason
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rect {
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
+}
+pub impl @json.FromJson for Rect
+pub impl @json.ToJson for Rect
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReloadEvent {
+  state : SceneState
+  previous_generation : Int32
+}
+pub impl @json.FromJson for ReloadEvent
+pub impl @json.ToJson for ReloadEvent
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Scenario {
+  id : String
+  title : String
+  variants : Array[Variant]
+}
+pub impl @json.FromJson for Scenario
+pub impl @json.ToJson for Scenario
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScenarioList {
+  scenarios : Array[Scenario]
+}
+pub impl @json.FromJson for ScenarioList
+pub impl @json.ToJson for ScenarioList
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SceneState {
+  provider : String
+  session : String
+  scenario : String
+  variant : Variant
+  generation : Int32
+  revision : Int32
+  frame : Int32
+}
+pub impl @json.FromJson for SceneState
+pub impl @json.ToJson for SceneState
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SelectRequest {
+  scenario : String
+  variant : Variant?
+}
+pub impl @json.FromJson for SelectRequest
+pub impl @json.ToJson for SelectRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Variant {
+  locale : String
+  width : Int32
+  height : Int32
+  appearance : Appearance
+}
+pub impl @json.FromJson for Variant
+pub impl @json.ToJson for Variant
 
 // Type aliases
 

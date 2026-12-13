@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "A handle of an earlier generation is `stale element reference` (`stale-generation`). A semantic ID matching several controls is `invalid selector` (`ambiguous-target`) on Find Element, while Find Elements returns every match.",
+  "source": "docs/adr/0003-wire-mapping.md:7"
+}

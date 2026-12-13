@@ -1,0 +1,253 @@
+{
+  "profile": "moonlight",
+  "version": "1.0",
+  "vendorPrefix": "moonlight",
+  "specs": {
+    "classic": "https://www.w3.org/TR/webdriver2/",
+    "bidi": "https://w3c.github.io/webdriver-bidi/"
+  },
+  "negotiation": {
+    "capability": "moonlight:profile",
+    "rule": "A client asks for MAJOR or MAJOR.MINOR. A provider accepts when MAJOR equals its own and MINOR is at most its own, and answers its own MAJOR.MINOR. Otherwise New Session fails with session not created and data.reason version-skew, listing the versions it serves. A request without the capability gets the provider's newest version.",
+    "statusField": "moonlight:profiles"
+  },
+  "capabilities": [
+    { "name": "webSocketUrl", "type": "bool", "standard": true, "spec": "bidi#websocket-url", "doc": "Request true to receive the session's BiDi WebSocket URL." },
+    { "name": "moonlight:profile", "type": "string", "spec": "classic#dfn-extension-capability", "doc": "Profile version asked for (MAJOR or MAJOR.MINOR); answered with the version in force." },
+    { "name": "moonlight:features", "type": ["string"], "spec": "classic#dfn-extension-capability", "doc": "Optional features the provider supports. A client checks this before use; it may ask for any names, and unknown names are ignored." },
+    { "name": "moonlight:scenario", "type": "string", "optional": true, "spec": "classic#dfn-extension-capability", "doc": "Scenario to select when the session starts." },
+    { "name": "moonlight:provider", "type": "string", "spec": "classic#dfn-extension-capability", "doc": "Provider identity, answered by the provider." }
+  ],
+  "features": ["discovery", "inspection", "frames", "reload", "actions", "screenshots"],
+  "locatorStrategies": [
+    { "name": "moonlight:semantic-id", "doc": "Exact semantic ID. Find Element fails with invalid selector, data.reason ambiguous-target, when more than one control carries it; Find Elements returns them all." }
+  ],
+  "classic": [
+    { "command": "New Session", "method": "POST", "path": "/session", "spec": "classic#new-session", "support": "supported" },
+    { "command": "Delete Session", "method": "DELETE", "path": "/session/{sessionId}", "spec": "classic#delete-session", "support": "supported" },
+    { "command": "Status", "method": "GET", "path": "/status", "spec": "classic#status", "support": "supported", "note": "Adds moonlight:profiles and moonlight:provider." },
+    { "command": "Get Timeouts", "method": "GET", "path": "/session/{sessionId}/timeouts", "spec": "classic#get-timeouts", "support": "supported" },
+    { "command": "Set Timeouts", "method": "POST", "path": "/session/{sessionId}/timeouts", "spec": "classic#set-timeouts", "support": "supported" },
+    { "command": "Navigate To", "method": "POST", "path": "/session/{sessionId}/url", "spec": "classic#navigate-to", "support": "unsupported", "note": "Use moonlight select." },
+    { "command": "Get Current URL", "method": "GET", "path": "/session/{sessionId}/url", "spec": "classic#get-current-url", "support": "unsupported" },
+    { "command": "Back", "method": "POST", "path": "/session/{sessionId}/back", "spec": "classic#back", "support": "unsupported" },
+    { "command": "Forward", "method": "POST", "path": "/session/{sessionId}/forward", "spec": "classic#forward", "support": "unsupported" },
+    { "command": "Refresh", "method": "POST", "path": "/session/{sessionId}/refresh", "spec": "classic#refresh", "support": "unsupported", "note": "Use moonlight reload." },
+    { "command": "Get Title", "method": "GET", "path": "/session/{sessionId}/title", "spec": "classic#get-title", "support": "unsupported" },
+    { "command": "Get Window Handle", "method": "GET", "path": "/session/{sessionId}/window", "spec": "classic#get-window-handle", "support": "supported", "note": "The handle of the session's one scene; never a desktop window." },
+    { "command": "Close Window", "method": "DELETE", "path": "/session/{sessionId}/window", "spec": "classic#close-window", "support": "unsupported" },
+    { "command": "Switch To Window", "method": "POST", "path": "/session/{sessionId}/window", "spec": "classic#switch-to-window", "support": "unsupported" },
+    { "command": "Get Window Handles", "method": "GET", "path": "/session/{sessionId}/window/handles", "spec": "classic#get-window-handles", "support": "supported", "note": "Only the session's one scene." },
+    { "command": "New Window", "method": "POST", "path": "/session/{sessionId}/window/new", "spec": "classic#new-window", "support": "unsupported" },
+    { "command": "Switch To Frame", "method": "POST", "path": "/session/{sessionId}/frame", "spec": "classic#switch-to-frame", "support": "unsupported" },
+    { "command": "Switch To Parent Frame", "method": "POST", "path": "/session/{sessionId}/frame/parent", "spec": "classic#switch-to-parent-frame", "support": "unsupported" },
+    { "command": "Get Window Rect", "method": "GET", "path": "/session/{sessionId}/window/rect", "spec": "classic#get-window-rect", "support": "unsupported", "note": "The variant carries the size." },
+    { "command": "Set Window Rect", "method": "POST", "path": "/session/{sessionId}/window/rect", "spec": "classic#set-window-rect", "support": "unsupported", "note": "Select a variant." },
+    { "command": "Maximize Window", "method": "POST", "path": "/session/{sessionId}/window/maximize", "spec": "classic#maximize-window", "support": "unsupported" },
+    { "command": "Minimize Window", "method": "POST", "path": "/session/{sessionId}/window/minimize", "spec": "classic#minimize-window", "support": "unsupported" },
+    { "command": "Fullscreen Window", "method": "POST", "path": "/session/{sessionId}/window/fullscreen", "spec": "classic#fullscreen-window", "support": "unsupported" },
+    { "command": "Get Active Element", "method": "GET", "path": "/session/{sessionId}/element/active", "spec": "classic#get-active-element", "support": "supported", "note": "Focus is per session." },
+    { "command": "Get Element Shadow Root", "method": "GET", "path": "/session/{sessionId}/element/{elementId}/shadow", "spec": "classic#get-element-shadow-root", "support": "unsupported" },
+    { "command": "Find Element", "method": "POST", "path": "/session/{sessionId}/element", "spec": "classic#find-element", "support": "supported", "note": "Strategy moonlight:semantic-id only." },
+    { "command": "Find Elements", "method": "POST", "path": "/session/{sessionId}/elements", "spec": "classic#find-elements", "support": "supported", "note": "Strategy moonlight:semantic-id only." },
+    { "command": "Find Element From Element", "method": "POST", "path": "/session/{sessionId}/element/{elementId}/element", "spec": "classic#find-element-from-element", "support": "unsupported" },
+    { "command": "Find Elements From Element", "method": "POST", "path": "/session/{sessionId}/element/{elementId}/elements", "spec": "classic#find-elements-from-element", "support": "unsupported" },
+    { "command": "Find Element From Shadow Root", "method": "POST", "path": "/session/{sessionId}/shadow/{shadowId}/element", "spec": "classic#find-element-from-shadow-root", "support": "unsupported" },
+    { "command": "Find Elements From Shadow Root", "method": "POST", "path": "/session/{sessionId}/shadow/{shadowId}/elements", "spec": "classic#find-elements-from-shadow-root", "support": "unsupported" },
+    { "command": "Is Element Selected", "method": "GET", "path": "/session/{sessionId}/element/{elementId}/selected", "spec": "classic#is-element-selected", "support": "supported" },
+    { "command": "Get Element Attribute", "method": "GET", "path": "/session/{sessionId}/element/{elementId}/attribute/{name}", "spec": "classic#get-element-attribute", "support": "unsupported", "note": "Use moonlight inspect." },
+    { "command": "Get Element Property", "method": "GET", "path": "/session/{sessionId}/element/{elementId}/property/{name}", "spec": "classic#get-element-property", "support": "unsupported", "note": "Use moonlight inspect." },
+    { "command": "Get Element CSS Value", "method": "GET", "path": "/session/{sessionId}/element/{elementId}/css/{propertyName}", "spec": "classic#get-element-css-value", "support": "unsupported" },
+    { "command": "Get Element Text", "method": "GET", "path": "/session/{sessionId}/element/{elementId}/text", "spec": "classic#get-element-text", "support": "supported", "note": "Empty for a sensitive control." },
+    { "command": "Get Element Tag Name", "method": "GET", "path": "/session/{sessionId}/element/{elementId}/name", "spec": "classic#get-element-tag-name", "support": "unsupported" },
+    { "command": "Get Element Rect", "method": "GET", "path": "/session/{sessionId}/element/{elementId}/rect", "spec": "classic#get-element-rect", "support": "supported" },
+    { "command": "Is Element Enabled", "method": "GET", "path": "/session/{sessionId}/element/{elementId}/enabled", "spec": "classic#is-element-enabled", "support": "supported" },
+    { "command": "Get Computed Role", "method": "GET", "path": "/session/{sessionId}/element/{elementId}/computedrole", "spec": "classic#get-computed-role", "support": "supported" },
+    { "command": "Get Computed Label", "method": "GET", "path": "/session/{sessionId}/element/{elementId}/computedlabel", "spec": "classic#get-computed-label", "support": "supported", "note": "Translated per variant." },
+    { "command": "Element Click", "method": "POST", "path": "/session/{sessionId}/element/{elementId}/click", "spec": "classic#element-click", "support": "supported" },
+    { "command": "Element Clear", "method": "POST", "path": "/session/{sessionId}/element/{elementId}/clear", "spec": "classic#element-clear", "support": "supported" },
+    { "command": "Element Send Keys", "method": "POST", "path": "/session/{sessionId}/element/{elementId}/value", "spec": "classic#element-send-keys", "support": "supported" },
+    { "command": "Get Page Source", "method": "GET", "path": "/session/{sessionId}/source", "spec": "classic#get-page-source", "support": "unsupported", "note": "Use moonlight inspect." },
+    { "command": "Execute Script", "method": "POST", "path": "/session/{sessionId}/execute/sync", "spec": "classic#execute-script", "support": "unsupported", "note": "No arbitrary execution." },
+    { "command": "Execute Async Script", "method": "POST", "path": "/session/{sessionId}/execute/async", "spec": "classic#execute-async-script", "support": "unsupported", "note": "No arbitrary execution." },
+    { "command": "Get All Cookies", "method": "GET", "path": "/session/{sessionId}/cookie", "spec": "classic#get-all-cookies", "support": "unsupported" },
+    { "command": "Get Named Cookie", "method": "GET", "path": "/session/{sessionId}/cookie/{name}", "spec": "classic#get-named-cookie", "support": "unsupported" },
+    { "command": "Add Cookie", "method": "POST", "path": "/session/{sessionId}/cookie", "spec": "classic#add-cookie", "support": "unsupported" },
+    { "command": "Delete Cookie", "method": "DELETE", "path": "/session/{sessionId}/cookie/{name}", "spec": "classic#delete-cookie", "support": "unsupported" },
+    { "command": "Delete All Cookies", "method": "DELETE", "path": "/session/{sessionId}/cookie", "spec": "classic#delete-all-cookies", "support": "unsupported" },
+    { "command": "Perform Actions", "method": "POST", "path": "/session/{sessionId}/actions", "spec": "classic#perform-actions", "support": "supported", "note": "Pointer and key sources; a pointer press hit-tests to a control and records its semantic ID." },
+    { "command": "Release Actions", "method": "DELETE", "path": "/session/{sessionId}/actions", "spec": "classic#release-actions", "support": "supported" },
+    { "command": "Dismiss Alert", "method": "POST", "path": "/session/{sessionId}/alert/dismiss", "spec": "classic#dismiss-alert", "support": "unsupported" },
+    { "command": "Accept Alert", "method": "POST", "path": "/session/{sessionId}/alert/accept", "spec": "classic#accept-alert", "support": "unsupported" },
+    { "command": "Get Alert Text", "method": "GET", "path": "/session/{sessionId}/alert/text", "spec": "classic#get-alert-text", "support": "unsupported" },
+    { "command": "Send Alert Text", "method": "POST", "path": "/session/{sessionId}/alert/text", "spec": "classic#send-alert-text", "support": "unsupported" },
+    { "command": "Take Screenshot", "method": "GET", "path": "/session/{sessionId}/screenshot", "spec": "classic#take-screenshot", "support": "supported", "note": "The session's scene only, never the desktop." },
+    { "command": "Take Element Screenshot", "method": "GET", "path": "/session/{sessionId}/element/{elementId}/screenshot", "spec": "classic#take-element-screenshot", "support": "supported" },
+    { "command": "Print Page", "method": "POST", "path": "/session/{sessionId}/print", "spec": "classic#print-page", "support": "unsupported" }
+  ],
+  "extensions": [
+    { "command": "List Scenarios", "method": "GET", "path": "/session/{sessionId}/moonlight/scenarios", "result": "ScenarioList", "feature": "discovery", "spec": "classic#dfn-extension-command-uri-template", "doc": "Scenarios and variants this provider can show, in a stable order." },
+    { "command": "Select", "method": "POST", "path": "/session/{sessionId}/moonlight/select", "params": "SelectRequest", "result": "SceneState", "feature": "discovery", "spec": "classic#dfn-extension-command-uri-template", "doc": "Show a scenario in a variant. Starts a new generation." },
+    { "command": "Reset", "method": "POST", "path": "/session/{sessionId}/moonlight/reset", "result": "SceneState", "feature": "discovery", "spec": "classic#dfn-extension-command-uri-template", "doc": "Return the scenario to its starting point. Starts a new generation." },
+    { "command": "Reload", "method": "POST", "path": "/session/{sessionId}/moonlight/reload", "result": "SceneState", "feature": "reload", "spec": "classic#dfn-extension-command-uri-template", "doc": "Rebuild the scene from current code, keeping scenario and variant. Starts a new generation and emits moonlight:scene.reloaded." },
+    { "command": "Get State", "method": "GET", "path": "/session/{sessionId}/moonlight/state", "result": "SceneState", "feature": "frames", "spec": "classic#dfn-extension-command-uri-template", "doc": "The session's current identity, generation, revision and frame. The resynchronization point after missed events." },
+    { "command": "Inspect", "method": "GET", "path": "/session/{sessionId}/moonlight/inspect", "result": "Inspection", "feature": "inspection", "spec": "classic#dfn-extension-command-uri-template", "doc": "Every control in one consistent observation, with element handles of the current generation." }
+  ],
+  "bidi": {
+    "commands": [
+      { "method": "session.status", "spec": "bidi#command-session-status", "support": "supported" },
+      { "method": "session.subscribe", "spec": "bidi#command-session-subscribe", "support": "supported", "note": "Events of this session only. An event name the profile does not define fails with invalid argument." },
+      { "method": "session.unsubscribe", "spec": "bidi#command-session-unsubscribe", "support": "supported" },
+      { "method": "session.new", "spec": "bidi#command-session-new", "support": "unsupported", "note": "Start with Classic New Session and webSocketUrl." },
+      { "method": "session.end", "spec": "bidi#command-session-end", "support": "unsupported", "note": "Use Classic Delete Session." },
+      { "method": "browsingContext.*, script.*, network.*, log.*, storage.*, input.*, emulation.*, browser.*, webExtension.*", "spec": "bidi#module-session", "support": "unsupported", "note": "Browser modules answer unknown command." }
+    ],
+    "events": [
+      { "name": "moonlight:scene.frame", "params": "SceneState", "feature": "frames", "spec": "bidi#extension-modules", "doc": "A new frame is available. Frame numbers rise by one per frame of the session; a gap means events were missed." },
+      { "name": "moonlight:scene.reloaded", "params": "ReloadEvent", "feature": "reload", "spec": "bidi#extension-modules", "doc": "The scene was rebuilt; handles of earlier generations are stale." },
+      { "name": "moonlight:scene.action", "params": "ActionRecord", "feature": "actions", "spec": "bidi#extension-modules", "doc": "An input command ran: the stable action and its observable outcome." }
+    ]
+  },
+  "errors": [
+    { "code": "invalid argument", "status": 400, "spec": "classic#dfn-invalid-argument", "use": "Malformed parameters, an unknown locator strategy or an unknown BiDi event name." },
+    { "code": "invalid selector", "status": 400, "spec": "classic#dfn-invalid-selector", "use": "A semantic ID matched more than one control (data.reason ambiguous-target)." },
+    { "code": "invalid session id", "status": 404, "spec": "classic#dfn-invalid-session-id", "use": "The session was deleted or never existed." },
+    { "code": "no such element", "status": 404, "spec": "classic#dfn-no-such-element", "use": "No control carries the semantic ID (missing-target), or the handle belongs to another session (foreign-handle)." },
+    { "code": "stale element reference", "status": 404, "spec": "classic#dfn-stale-element-reference", "use": "The handle is from an earlier generation of this session (stale-generation)." },
+    { "code": "element not interactable", "status": 400, "spec": "classic#dfn-element-not-interactable", "use": "The control is disabled or does not take the input." },
+    { "code": "session not created", "status": 500, "spec": "classic#dfn-session-not-created", "use": "Version skew or an unknown scenario at New Session." },
+    { "code": "unknown command", "status": 404, "spec": "classic#dfn-unknown-command", "use": "No such endpoint or BiDi method." },
+    { "code": "unsupported operation", "status": 500, "spec": "classic#dfn-unsupported-operation", "use": "A WebDriver command outside the profile (data.reason unsupported-feature)." },
+    { "code": "unknown error", "status": 500, "spec": "classic#dfn-unknown-error", "use": "Anything else." }
+  ],
+  "types": {
+    "Appearance": { "enum": ["light", "dark"], "doc": "Color appearance of a variant." },
+    "ActionKind": { "enum": ["click", "clear", "type", "key", "press"], "doc": "Kind of input that ran." },
+    "Reason": { "enum": ["ambiguous-target", "missing-target", "foreign-handle", "stale-generation", "unsupported-feature", "version-skew", "unknown-scenario"], "doc": "Why a command failed, in an error's data." },
+    "Variant": { "doc": "Environment of a rendering.", "fields": [
+      { "name": "locale", "type": "string" },
+      { "name": "width", "type": "int" },
+      { "name": "height", "type": "int" },
+      { "name": "appearance", "type": "Appearance" }
+    ] },
+    "Scenario": { "doc": "A named, reproducible starting point.", "fields": [
+      { "name": "id", "type": "string" },
+      { "name": "title", "type": "string" },
+      { "name": "variants", "type": ["Variant"] }
+    ] },
+    "ScenarioList": { "doc": "Result of List Scenarios.", "fields": [
+      { "name": "scenarios", "type": ["Scenario"] }
+    ] },
+    "SelectRequest": { "doc": "Parameters of Select.", "fields": [
+      { "name": "scenario", "type": "string" },
+      { "name": "variant", "type": "Variant", "optional": true }
+    ] },
+    "SceneState": { "doc": "Identity of one observation of a session.", "fields": [
+      { "name": "provider", "type": "string" },
+      { "name": "session", "type": "string" },
+      { "name": "scenario", "type": "string" },
+      { "name": "variant", "type": "Variant" },
+      { "name": "generation", "type": "int", "doc": "Rises on select, reset and reload; handles of earlier generations are stale." },
+      { "name": "revision", "type": "int", "doc": "Rises on every change of scene state within the session." },
+      { "name": "frame", "type": "int", "doc": "Monotonic frame identity within the session." }
+    ] },
+    "Rect": { "doc": "Position and size in scene points.", "fields": [
+      { "name": "x", "type": "int" },
+      { "name": "y", "type": "int" },
+      { "name": "width", "type": "int" },
+      { "name": "height", "type": "int" }
+    ] },
+    "Control": { "doc": "One control in an inspection.", "fields": [
+      { "name": "element", "type": "string", "doc": "Web element reference of the current generation." },
+      { "name": "semanticId", "type": "string" },
+      { "name": "role", "type": "string" },
+      { "name": "label", "type": "string" },
+      { "name": "traits", "type": ["string"], "doc": "Open set: button, textField, secure, selected, disabled, focused, header, row." },
+      { "name": "rect", "type": "Rect" },
+      { "name": "value", "type": "string", "optional": true, "doc": "Absent for a sensitive control." }
+    ] },
+    "Inspection": { "doc": "Result of Inspect: one consistent observation.", "fields": [
+      { "name": "state", "type": "SceneState" },
+      { "name": "controls", "type": ["Control"] }
+    ] },
+    "ReloadEvent": { "doc": "Params of moonlight:scene.reloaded.", "fields": [
+      { "name": "state", "type": "SceneState" },
+      { "name": "previousGeneration", "type": "int" }
+    ] },
+    "Action": { "doc": "A stable action: what a replay repeats.", "fields": [
+      { "name": "kind", "type": "ActionKind" },
+      { "name": "semanticId", "type": "string", "optional": true },
+      { "name": "text", "type": "string", "optional": true, "doc": "Absent when the target is sensitive." },
+      { "name": "redacted", "type": "bool" }
+    ] },
+    "Outcome": { "doc": "What the action changed, observably.", "fields": [
+      { "name": "changed", "type": ["string"], "doc": "Semantic IDs whose state changed." },
+      { "name": "focus", "type": "string", "optional": true }
+    ] },
+    "ActionRecord": { "doc": "Params of moonlight:scene.action.", "fields": [
+      { "name": "state", "type": "SceneState" },
+      { "name": "action", "type": "Action" },
+      { "name": "outcome", "type": "Outcome" }
+    ] },
+    "ErrorData": { "doc": "The data of an error this profile defines.", "fields": [
+      { "name": "reason", "type": "Reason" },
+      { "name": "matches", "type": "int", "optional": true },
+      { "name": "generation", "type": "int", "optional": true },
+      { "name": "supported", "type": ["string"], "optional": true }
+    ] },
+    "ErrorValue": { "doc": "The value of a Classic error response.", "fields": [
+      { "name": "error", "type": "string" },
+      { "name": "message", "type": "string" },
+      { "name": "stacktrace", "type": "string" },
+      { "name": "data", "type": "ErrorData", "optional": true }
+    ] },
+    "ProviderStatus": { "doc": "The value of Status.", "fields": [
+      { "name": "ready", "type": "bool" },
+      { "name": "message", "type": "string" },
+      { "name": "moonlight:provider", "type": "string" },
+      { "name": "moonlight:profiles", "type": ["string"] }
+    ] }
+  },
+  "conformanceScenario": {
+    "doc": "Every provider ships this scenario so one suite runs against any of them.",
+    "id": "moonlight.conformance",
+    "title": "Conformance",
+    "variants": [
+      { "locale": "en", "width": 390, "height": 844, "appearance": "light" },
+      { "locale": "zh-Hans", "width": 390, "height": 844, "appearance": "dark" }
+    ],
+    "controls": [
+      { "semanticId": "name", "role": "textbox", "labels": { "en": "Name", "zh-Hans": "姓名" }, "traits": ["textField"], "rect": { "x": 16, "y": 100, "width": 358, "height": 44 } },
+      { "semanticId": "secret", "role": "textbox", "labels": { "en": "Password", "zh-Hans": "密码" }, "traits": ["textField", "secure"], "rect": { "x": 16, "y": 160, "width": 358, "height": 44 } },
+      { "semanticId": "submit", "role": "button", "labels": { "en": "Sign in", "zh-Hans": "登录" }, "traits": ["button"], "rect": { "x": 16, "y": 220, "width": 358, "height": 44 } },
+      { "semanticId": "status", "role": "status", "labels": { "en": "Status", "zh-Hans": "状态" }, "traits": [], "rect": { "x": 16, "y": 280, "width": 358, "height": 24 } },
+      { "semanticId": "archived", "role": "button", "labels": { "en": "Archive", "zh-Hans": "归档" }, "traits": ["button", "disabled"], "rect": { "x": 16, "y": 320, "width": 358, "height": 44 } },
+      { "semanticId": "row:42", "role": "row", "labels": { "en": "Invoice 42", "zh-Hans": "发票 42" }, "traits": ["row"], "rect": { "x": 0, "y": 380, "width": 390, "height": 56 } },
+      { "semanticId": "row:7", "role": "row", "labels": { "en": "Invoice 7", "zh-Hans": "发票 7" }, "traits": ["row"], "rect": { "x": 0, "y": 436, "width": 390, "height": 56 } },
+      { "semanticId": "twin", "role": "button", "labels": { "en": "Delete", "zh-Hans": "删除" }, "traits": ["button"], "rect": { "x": 16, "y": 500, "width": 170, "height": 44 } },
+      { "semanticId": "twin", "role": "button", "labels": { "en": "Delete", "zh-Hans": "删除" }, "traits": ["button"], "rect": { "x": 204, "y": 500, "width": 170, "height": 44 } }
+    ],
+    "behavior": "Clicking submit sets status to Signed in as <name> (en) and marks submit selected. The two twin controls deliberately share a semantic ID. Rows are ordered by recency, so their order is not their identity."
+  },
+  "vectors": [
+    { "name": "variant", "type": "Variant", "json": { "locale": "en", "width": 390, "height": 844, "appearance": "light" } },
+    { "name": "variant rejects unknown appearance", "type": "Variant", "reject": true, "json": { "locale": "en", "width": 390, "height": 844, "appearance": "sepia" } },
+    { "name": "variant rejects fractional width", "type": "Variant", "reject": true, "json": { "locale": "en", "width": 390.5, "height": 844, "appearance": "light" } },
+    { "name": "variant rejects missing locale", "type": "Variant", "reject": true, "json": { "width": 390, "height": 844, "appearance": "light" } },
+    { "name": "scenario list", "type": "ScenarioList", "json": { "scenarios": [ { "id": "moonlight.conformance", "title": "Conformance", "variants": [ { "locale": "zh-Hans", "width": 390, "height": 844, "appearance": "dark" } ] } ] } },
+    { "name": "select without variant", "type": "SelectRequest", "json": { "scenario": "moonlight.conformance" } },
+    { "name": "select with variant", "type": "SelectRequest", "json": { "scenario": "moonlight.conformance", "variant": { "locale": "zh-Hans", "width": 390, "height": 844, "appearance": "dark" } } },
+    { "name": "scene state", "type": "SceneState", "json": { "provider": "moonlight-reference/1.0", "session": "s1", "scenario": "moonlight.conformance", "variant": { "locale": "en", "width": 390, "height": 844, "appearance": "light" }, "generation": 2, "revision": 5, "frame": 7 } },
+    { "name": "scene state ignores unknown fields", "type": "SceneState", "json": { "provider": "p", "session": "s1", "scenario": "x", "variant": { "locale": "en", "width": 1, "height": 1, "appearance": "dark" }, "generation": 1, "revision": 0, "frame": 0, "moonlight:future": true }, "canonical": { "provider": "p", "session": "s1", "scenario": "x", "variant": { "locale": "en", "width": 1, "height": 1, "appearance": "dark" }, "generation": 1, "revision": 0, "frame": 0 } },
+    { "name": "inspection with a sensitive control", "type": "Inspection", "json": { "state": { "provider": "p", "session": "s1", "scenario": "moonlight.conformance", "variant": { "locale": "en", "width": 390, "height": 844, "appearance": "light" }, "generation": 1, "revision": 0, "frame": 0 }, "controls": [ { "element": "s1.g1.e1", "semanticId": "name", "role": "textbox", "label": "Name", "traits": ["textField"], "rect": { "x": 16, "y": 100, "width": 358, "height": 44 }, "value": "alice" }, { "element": "s1.g1.e2", "semanticId": "secret", "role": "textbox", "label": "Password", "traits": ["textField", "secure"], "rect": { "x": 16, "y": 160, "width": 358, "height": 44 } } ] } },
+    { "name": "reload event", "type": "ReloadEvent", "json": { "state": { "provider": "p", "session": "s1", "scenario": "moonlight.conformance", "variant": { "locale": "en", "width": 390, "height": 844, "appearance": "light" }, "generation": 3, "revision": 9, "frame": 9 }, "previousGeneration": 2 } },
+    { "name": "redacted action", "type": "ActionRecord", "json": { "state": { "provider": "p", "session": "s1", "scenario": "moonlight.conformance", "variant": { "locale": "en", "width": 390, "height": 844, "appearance": "light" }, "generation": 1, "revision": 2, "frame": 2 }, "action": { "kind": "type", "semanticId": "secret", "redacted": true }, "outcome": { "changed": ["secret"], "focus": "secret" } } },
+    { "name": "click action", "type": "ActionRecord", "json": { "state": { "provider": "p", "session": "s1", "scenario": "moonlight.conformance", "variant": { "locale": "en", "width": 390, "height": 844, "appearance": "light" }, "generation": 1, "revision": 3, "frame": 3 }, "action": { "kind": "click", "semanticId": "submit", "redacted": false }, "outcome": { "changed": ["status", "submit"] } } },
+    { "name": "action rejects unknown kind", "type": "Action", "reject": true, "json": { "kind": "teleport", "redacted": false } },
+    { "name": "ambiguous target error", "type": "ErrorValue", "json": { "error": "invalid selector", "message": "2 controls carry semantic ID twin", "stacktrace": "", "data": { "reason": "ambiguous-target", "matches": 2 } } },
+    { "name": "version skew error", "type": "ErrorValue", "json": { "error": "session not created", "message": "profile 2 is not served", "stacktrace": "", "data": { "reason": "version-skew", "supported": ["1.0"] } } },
+    { "name": "error rejects unknown reason", "type": "ErrorData", "reject": true, "json": { "reason": "cosmic-ray" } },
+    { "name": "provider status", "type": "ProviderStatus", "json": { "ready": true, "message": "ready", "moonlight:provider": "moonlight-reference/1.0", "moonlight:profiles": ["1.0"] } },
+    { "name": "status rejects string ready", "type": "ProviderStatus", "reject": true, "json": { "ready": "yes", "message": "", "moonlight:provider": "p", "moonlight:profiles": [] } }
+  ]
+}
