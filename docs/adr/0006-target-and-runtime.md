@@ -15,3 +15,5 @@ A client judges a capture by the profile's verification rule. Observations from 
 Pin the commit that brings profile 1.2 (ADR 0004). Ask for `moonlight:profile` 1.2 with `moonlight:target`, read `moonlight:runtime`, and judge captures with the bindings' `verify`. MoonBit struct literals of the extended types add the new optional fields as `None`; Swift initialisers default them. An older provider answers version skew, or ignores the target and leaves its captures unknown.
 
 [tide-xcode](https://github.com/sunfmin/tide-xcode/blob/main/docs/adr/0007-native-host.md) renders on a native Mac host that records each capture's approximations; they become the observation's limitations. [Moonlight](https://github.com/sunfmin/moonlight/blob/main/docs/adr/0006-live-control.md) forwards a fixed set of the profile's commands and keeps captures as versions.
+
+Amended by [0007](0007-compatibility-opt-in.md): a target whose client opts in also accepts another family's compatibility mode.

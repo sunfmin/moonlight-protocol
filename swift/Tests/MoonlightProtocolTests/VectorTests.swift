@@ -31,5 +31,8 @@ func verification(_ name: String) throws {
   let target = try decoder.decode(Target.self, from: Data(v.target.utf8))
   let capture = try decoder.decode(Capture.self, from: Data(v.capture.utf8))
   let latest = try v.latest.map { try decoder.decode(SceneState.self, from: Data($0.utf8)) }
-  #expect(capture.verify(target, latest: latest)?.rawValue == v.expect)
+  switch capture.verify(target, latest: latest) {
+  case .success(let environment): #expect(v.expect == nil && environment.rawValue == v.satisfied)
+  case .failure(let reason): #expect(reason.rawValue == v.expect)
+  }
 }

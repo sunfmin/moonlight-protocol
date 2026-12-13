@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { remote, attach } from 'webdriverio'
-import { profile, ELEMENT_KEY, addExtensionCommands, satisfies, verify } from './profile.mjs'
+import { profile, ELEMENT_KEY, addExtensionCommands, satisfies, verify, expected } from './profile.mjs'
 import { MAC_ONLY_HOSTS } from './provider.mjs'
 
 const SEMANTIC = profile.locatorStrategies[0].name
@@ -92,7 +92,7 @@ async function bindsTarget(ctx, target) {
   await b.sessionSubscribe({ events: ['moonlight:scene.frame'] })
   const first = await b.moonlightCapture()
   checkImage(first)
-  assert.equal(verify(target, first, await b.moonlightGetState()), null)
+  assert.deepEqual(verify(target, first, await b.moonlightGetState()), { environment: runtime.environment })
 
   const states = [first.state, await b.moonlightSelect(scenario.id, zh), await b.moonlightReload(), await b.moonlightReset()]
   await b.elementClick(ref(await find(b, 'row:42')))
@@ -100,11 +100,11 @@ async function bindsTarget(ctx, target) {
   const latest = await b.moonlightGetState()
   states.push(latest, (await b.moonlightInspect()).state, ...b.events.map((e) => e.params))
   for (const s of states) assert.deepEqual([s.observation.target, s.observation.runtime], [target, runtime], 'target and runtime hold for the whole session')
-  assert.equal(verify(target, first, latest), 'stale-observation')
+  assert.deepEqual(verify(target, first, latest), { reason: 'stale-observation' })
   const now = await b.moonlightCapture()
   checkImage(now)
   assert.deepEqual(now.state.variant, zh)
-  assert.equal(verify(target, now, latest), null)
+  assert.deepEqual(verify(target, now, latest), { environment: runtime.environment })
 
   await b.moonlightSelect(scenario.id, en, target)
   const other = target.platform === MACOS.platform ? IOS : MACOS
@@ -119,7 +119,7 @@ const frames = (b) => b.events.filter((e) => e.method === 'moonlight:scene.frame
 
 export const cases = [
   ['judges captures as the profile\'s shared verifications say', async () => {
-    for (const v of profile.verifications) assert.equal(verify(v.target, v.capture, v.latest), v.expect, v.name)
+    for (const v of profile.verifications) assert.deepEqual(verify(v.target, v.capture, v.latest), expected(v), v.name)
   }],
 
   ['status advertises the profile before any session', async (ctx) => {
@@ -420,6 +420,24 @@ export const cases = [
     assert.deepEqual(b.capabilities['moonlight:runtime'], MAC_ONLY_HOSTS[0].runtime)
   }],
 
+  ['serves an iOS target from a Mac\'s compatibility mode only where the client accepts it, and names it so', async (ctx) => {
+    const mac = await reference(ctx, { hosts: MAC_ONLY_HOSTS })
+    const at = { ...ctx, url: mac.url }
+    const compat = MAC_ONLY_HOSTS.find((h) => h.runtime.environment === 'compatibility')
+    const OPT_IN = ['device', 'compatibility']
+    for (const refused of [IOS, { ...IOS, accept: ['device', 'simulator'] }, { ...IPADOS, accept: OPT_IN }]) await refusesTarget(at, refused)
+    const target = { ...IOS, accept: OPT_IN }
+    const b = await open(at, { 'moonlight:target': target })
+    assert.deepEqual([b.capabilities['moonlight:target'], b.capabilities['moonlight:runtime']], [target, compat.runtime])
+    const capture = await b.moonlightCapture()
+    checkImage(capture)
+    assert.deepEqual(capture.state.observation.limitations, compat.limitations, 'the capture keeps what compatibility mode renders differently')
+    assert.deepEqual(verify(target, capture, await b.moonlightGetState()), { environment: 'compatibility' })
+    assert.deepEqual(verify(IOS, capture), { reason: 'target-mismatch' }, 'a client that did not opt in never takes it')
+    const malformed = await wire(at, 'POST', '/session', { capabilities: { alwaysMatch: { 'moonlight:target': { ...IOS, accept: ['emulated-somehow'] } } } })
+    assert.deepEqual([malformed.status, malformed.value.error], [400, 'invalid argument'])
+  }],
+
   ['tells a Mac capture from an iPhone capture with identical pixels', async (ctx) => {
     const mac = await reference(ctx, { hosts: MAC_ONLY_HOSTS })
     const phone = await open(ctx, { 'moonlight:target': IOS })
@@ -427,9 +445,9 @@ export const cases = [
     const [a, b] = [await phone.moonlightCapture(), await desk.moonlightCapture()]
     for (const c of [a, b]) checkImage(c)
     assert.deepEqual([b.image, b.digest, b.pixelWidth, b.pixelHeight], [a.image, a.digest, a.pixelWidth, a.pixelHeight], 'the pixels are identical')
-    assert.equal(verify(IOS, a), null)
-    assert.equal(verify(IOS, b), 'target-mismatch')
-    assert.equal(verify(MACOS, b), null)
+    assert.deepEqual(verify(IOS, a), { environment: 'device' })
+    assert.deepEqual(verify(IOS, b), { reason: 'target-mismatch' })
+    assert.deepEqual(verify(MACOS, b), { environment: 'device' })
   }],
 
   ['binds no target to a session started without one', async (ctx) => {
@@ -441,7 +459,7 @@ export const cases = [
     assert.deepEqual(capture.state.observation.runtime, runtime)
     assert.equal(capture.state.observation.target, undefined)
     const own = { platform: runtime.platform, deviceFamily: runtime.deviceFamily }
-    assert.equal(verify(own, capture), 'target-mismatch', 'an unbound capture satisfies no target, not even its own runtime\'s')
+    assert.deepEqual(verify(own, capture), { reason: 'target-mismatch' }, 'an unbound capture satisfies no target, not even its own runtime\'s')
     const sw = await wire(ctx, 'POST', `/session/${b.sessionId}/moonlight/select`, { scenario: scenario.id, target: own })
     assert.deepEqual([sw.status, sw.value.error, sw.value.data?.reason], [400, 'invalid argument', 'target-switch'])
   }],
@@ -462,7 +480,7 @@ export const cases = [
     await rejects(b.moonlightCapture(), 'unknown command')
     const png = Buffer.from(await b.takeScreenshot(), 'base64')
     const legacy = { state, image: png.toString('base64'), digest: `sha256:${createHash('sha256').update(png).digest('hex')}`, pixelWidth: png.readUInt32BE(16), pixelHeight: png.readUInt32BE(20) }
-    assert.equal(verify(IOS, legacy, state), 'unknown-provenance')
+    assert.deepEqual(verify(IOS, legacy, state), { reason: 'unknown-provenance' })
   }],
 
   ['tears one session down without touching another', async (ctx) => {

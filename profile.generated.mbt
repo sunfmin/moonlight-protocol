@@ -2,7 +2,7 @@
 
 ///|
 /// Version of the profile these bindings implement.
-pub let profile_version : String = "1.2"
+pub let profile_version : String = "1.3"
 
 ///|
 /// Prefix of every extension capability, command, event and locator strategy.
@@ -548,6 +548,7 @@ pub impl @json.FromJson for SceneState with fn from_json(json, path) {
 pub(all) struct Target {
   platform : String
   device_family : String
+  accept : Array[Environment]?
 }
 
 ///|
@@ -555,6 +556,9 @@ pub impl ToJson for Target with fn to_json(self) {
   let o : Map[String, Json] = Map([])
   o["platform"] = @json.to_json(self.platform)
   o["deviceFamily"] = @json.to_json(self.device_family)
+  if self.accept is Some(v) {
+    o["accept"] = @json.to_json(v)
+  }
   Json::object(o)
 }
 
@@ -564,6 +568,7 @@ pub impl @json.FromJson for Target with fn from_json(json, path) {
   Target::{
     platform: required(o, "platform", path),
     device_family: required(o, "deviceFamily", path),
+    accept: optional(o, "accept", path),
   }
 }
 

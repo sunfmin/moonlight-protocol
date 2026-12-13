@@ -4,7 +4,7 @@ import Foundation
 
 /// Names and versions of the Moonlight WebDriver profile.
 public enum MoonlightProfile {
-  public static let version = "1.2"
+  public static let version = "1.3"
   public static let vendorPrefix = "moonlight"
   public static let semanticIdStrategy = "moonlight:semantic-id"
   /// Profile version asked for (MAJOR or MAJOR.MINOR); answered with the version in force.
@@ -243,15 +243,19 @@ public struct SceneState: Codable, Equatable, Sendable {
 public struct Target: Codable, Equatable, Sendable {
   public var platform: String
   public var deviceFamily: String
+  /// The environments the client accepts for this target. Absent means device only; listing compatibility opts in to another family's compatibility mode. A simulator or a virtual machine never satisfies a target, listed or not. Absent before 1.3.
+  public var accept: [Environment]?
 
-  public init(platform: String, deviceFamily: String) {
+  public init(platform: String, deviceFamily: String, accept: [Environment]? = nil) {
     self.platform = platform
     self.deviceFamily = deviceFamily
+    self.accept = accept
   }
 
   enum CodingKeys: String, CodingKey {
     case platform = "platform"
     case deviceFamily = "deviceFamily"
+    case accept = "accept"
   }
 }
 
@@ -290,7 +294,7 @@ public struct Observation: Codable, Equatable, Sendable {
   public var bounds: Rect
   /// Pixels per point.
   public var scale: Double
-  /// Open set of materials the runtime renders differently from the target's own hardware, such as blur, vibrancy or glass; empty when none.
+  /// Open set of what the runtime renders differently from the target's own hardware: materials such as blur, vibrancy or glass, and in compatibility mode such as no-safe-area, no-software-keyboard, fixed-text-size or ipad-idiom; empty when none.
   public var limitations: [String]
 
   public init(target: Target? = nil, runtime: Runtime, textCategory: String, bounds: Rect, scale: Double, limitations: [String]) {

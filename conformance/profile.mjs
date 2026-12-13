@@ -27,21 +27,30 @@ export function addExtensionCommands(browser) {
 // Equal in every field the profile defines for the type, in any key order.
 const same = (type, a, b) => !!a && !!b && profile.types[type].fields.every((f) => JSON.stringify(a[f.name]) === JSON.stringify(b[f.name]))
 
-// profile.binding.satisfies: the same platform and device family, on device.
-export const satisfies = (runtime, target) =>
-  runtime.platform === target.platform && runtime.deviceFamily === target.deviceFamily && runtime.environment === 'device'
+// The environments a target accepts: those its accept lists, or device alone.
+export const accepts = (target, environment) => (target.accept ?? ['device']).includes(environment)
 
-// profile.binding.verify: null when the capture satisfies the target, else the Reason.
+// profile.binding.satisfies: the same platform and device family on device, or the same
+// platform in another family's compatibility mode where the target accepts it.
+export const satisfies = (runtime, target) =>
+  runtime.platform === target.platform && accepts(target, runtime.environment) &&
+  (runtime.environment === 'device' ? runtime.deviceFamily === target.deviceFamily : runtime.environment === 'compatibility')
+
+// profile.binding.verify: { environment } when the capture satisfies the target, else { reason }.
 export function verify(target, capture, latest) {
   const o = capture.state.observation
-  if (!o) return 'unknown-provenance'
-  if (!same('Target', o.target, target) || !satisfies(o.runtime, target)) return 'target-mismatch'
+  const no = (reason) => ({ reason })
+  if (!o) return no('unknown-provenance')
+  if (!same('Target', o.target, target) || !satisfies(o.runtime, target)) return no('target-mismatch')
   const within = (pixels, points) => Math.abs(pixels - points * o.scale) < 1
-  if (!within(capture.pixelWidth, o.bounds.width) || !within(capture.pixelHeight, o.bounds.height)) return 'inconsistent-observation'
+  if (!within(capture.pixelWidth, o.bounds.width) || !within(capture.pixelHeight, o.bounds.height)) return no('inconsistent-observation')
   if (latest) {
     const l = latest.observation
-    if (latest.provider !== capture.state.provider || latest.session !== capture.state.session || !l || !same('Target', l.target, o.target) || !same('Runtime', l.runtime, o.runtime)) return 'inconsistent-observation'
-    if (capture.state.frame < latest.frame) return 'stale-observation'
+    if (latest.provider !== capture.state.provider || latest.session !== capture.state.session || !l || !same('Target', l.target, o.target) || !same('Runtime', l.runtime, o.runtime)) return no('inconsistent-observation')
+    if (capture.state.frame < latest.frame) return no('stale-observation')
   }
-  return null
+  return { environment: o.runtime.environment }
 }
+
+// What a shared verification expects verify to answer.
+export const expected = (v) => (v.expect ? { reason: v.expect } : { environment: v.satisfied })

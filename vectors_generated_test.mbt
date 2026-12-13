@@ -346,6 +346,31 @@ test "vector: capture" {
 }
 
 ///|
+test "vector: target with accepted environments" {
+  let input = @json.parse(
+    "{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"device\",\"compatibility\"]}",
+  )
+  let decoded : @moonlight_protocol.Target = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"device\",\"compatibility\"]}",
+    ),
+  )
+}
+
+///|
+test "vector: target rejects an unknown accepted environment" {
+  let input = @json.parse(
+    "{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"emulated-somehow\"]}",
+  )
+  let decoded : @moonlight_protocol.Target? = Some(@json.from_json(input)) catch {
+    _ => None
+  }
+  assert_true(decoded is None)
+}
+
+///|
 test "vector: select with target" {
   let input = @json.parse(
     "{\"scenario\":\"moonlight.conformance\",\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}}",
@@ -404,7 +429,13 @@ test "verify: an iPhone capture satisfies an iOS target" {
       ),
     ),
   )
-  assert_eq(capture.verify(target, latest?).map(fn(r) { r.wire() }), None)
+  assert_eq(
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Ok("device"),
+  )
 }
 
 ///|
@@ -418,7 +449,13 @@ test "verify: an iPad capture satisfies an iPadOS target" {
     ),
   )
   let latest : @moonlight_protocol.SceneState? = None
-  assert_eq(capture.verify(target, latest?).map(fn(r) { r.wire() }), None)
+  assert_eq(
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Ok("device"),
+  )
 }
 
 ///|
@@ -432,7 +469,13 @@ test "verify: a Mac capture satisfies a macOS target" {
     ),
   )
   let latest : @moonlight_protocol.SceneState? = None
-  assert_eq(capture.verify(target, latest?).map(fn(r) { r.wire() }), None)
+  assert_eq(
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Ok("device"),
+  )
 }
 
 ///|
@@ -446,7 +489,13 @@ test "verify: a capture on another platform satisfies its own target" {
     ),
   )
   let latest : @moonlight_protocol.SceneState? = None
-  assert_eq(capture.verify(target, latest?).map(fn(r) { r.wire() }), None)
+  assert_eq(
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Ok("device"),
+  )
 }
 
 ///|
@@ -461,8 +510,11 @@ test "verify: a Mac capture with identical pixels does not satisfy an iOS target
   )
   let latest : @moonlight_protocol.SceneState? = None
   assert_eq(
-    capture.verify(target, latest?).map(fn(r) { r.wire() }),
-    Some("target-mismatch"),
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("target-mismatch"),
   )
 }
 
@@ -478,8 +530,165 @@ test "verify: an iOS app on an Apple silicon Mac does not satisfy an iOS target"
   )
   let latest : @moonlight_protocol.SceneState? = None
   assert_eq(
-    capture.verify(target, latest?).map(fn(r) { r.wire() }),
-    Some("target-mismatch"),
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("target-mismatch"),
+  )
+}
+
+///|
+test "verify: an iOS app on an Apple silicon Mac satisfies an iOS target that accepts compatibility, named as compatibility" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse(
+      "{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"device\",\"compatibility\"]}",
+    ),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"device\",\"compatibility\"]},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"mac\",\"environment\":\"compatibility\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[\"no-safe-area\",\"no-software-keyboard\",\"fixed-text-size\",\"ipad-idiom\"]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Ok("compatibility"),
+  )
+}
+
+///|
+test "verify: an iPhone satisfies an iOS target that accepts compatibility, named as device" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse(
+      "{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"device\",\"compatibility\"]}",
+    ),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"device\",\"compatibility\"]},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Ok("device"),
+  )
+}
+
+///|
+test "verify: a simulator does not satisfy an iOS target that accepts compatibility" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse(
+      "{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"device\",\"compatibility\"]}",
+    ),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"device\",\"compatibility\"]},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"simulator\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("target-mismatch"),
+  )
+}
+
+///|
+test "verify: a simulator does not satisfy a target whose accept lists simulator" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse(
+      "{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"device\",\"compatibility\",\"simulator\"]}",
+    ),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"device\",\"compatibility\",\"simulator\"]},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"simulator\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("target-mismatch"),
+  )
+}
+
+///|
+test "verify: a virtual machine does not satisfy a target whose accept lists it" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse(
+      "{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"accept\":[\"device\",\"virtual-machine\"]}",
+    ),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"accept\":[\"device\",\"virtual-machine\"]},\"runtime\":{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"environment\":\"virtual-machine\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("target-mismatch"),
+  )
+}
+
+///|
+test "verify: compatibility mode of another platform does not satisfy a target that accepts compatibility" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse(
+      "{\"platform\":\"ipados\",\"deviceFamily\":\"ipad\",\"accept\":[\"device\",\"compatibility\"]}",
+    ),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ipados\",\"deviceFamily\":\"ipad\",\"accept\":[\"device\",\"compatibility\"]},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"mac\",\"environment\":\"compatibility\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[\"no-safe-area\",\"no-software-keyboard\",\"fixed-text-size\",\"ipad-idiom\"]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("target-mismatch"),
+  )
+}
+
+///|
+test "verify: a device does not satisfy a target whose accept omits device" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse(
+      "{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"compatibility\"]}",
+    ),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"accept\":[\"compatibility\"]},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("target-mismatch"),
   )
 }
 
@@ -495,8 +704,11 @@ test "verify: a simulator does not satisfy an iOS target" {
   )
   let latest : @moonlight_protocol.SceneState? = None
   assert_eq(
-    capture.verify(target, latest?).map(fn(r) { r.wire() }),
-    Some("target-mismatch"),
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("target-mismatch"),
   )
 }
 
@@ -512,8 +724,11 @@ test "verify: a session started without a target satisfies none" {
   )
   let latest : @moonlight_protocol.SceneState? = None
   assert_eq(
-    capture.verify(target, latest?).map(fn(r) { r.wire() }),
-    Some("target-mismatch"),
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("target-mismatch"),
   )
 }
 
@@ -529,8 +744,11 @@ test "verify: a capture without provenance stays readable and satisfies none" {
   )
   let latest : @moonlight_protocol.SceneState? = None
   assert_eq(
-    capture.verify(target, latest?).map(fn(r) { r.wire() }),
-    Some("unknown-provenance"),
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("unknown-provenance"),
   )
 }
 
@@ -546,8 +764,11 @@ test "verify: pixels that disagree with bounds and scale are inconsistent" {
   )
   let latest : @moonlight_protocol.SceneState? = None
   assert_eq(
-    capture.verify(target, latest?).map(fn(r) { r.wire() }),
-    Some("inconsistent-observation"),
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("inconsistent-observation"),
   )
 }
 
@@ -563,8 +784,11 @@ test "verify: a height that disagrees with bounds and scale is inconsistent thou
   )
   let latest : @moonlight_protocol.SceneState? = None
   assert_eq(
-    capture.verify(target, latest?).map(fn(r) { r.wire() }),
-    Some("inconsistent-observation"),
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("inconsistent-observation"),
   )
 }
 
@@ -586,8 +810,11 @@ test "verify: a runtime that changed within the session is inconsistent" {
     ),
   )
   assert_eq(
-    capture.verify(target, latest?).map(fn(r) { r.wire() }),
-    Some("inconsistent-observation"),
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("inconsistent-observation"),
   )
 }
 
@@ -609,8 +836,11 @@ test "verify: a capture of another session is inconsistent" {
     ),
   )
   assert_eq(
-    capture.verify(target, latest?).map(fn(r) { r.wire() }),
-    Some("inconsistent-observation"),
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("inconsistent-observation"),
   )
 }
 
@@ -632,7 +862,10 @@ test "verify: a capture older than the latest frame is stale" {
     ),
   )
   assert_eq(
-    capture.verify(target, latest?).map(fn(r) { r.wire() }),
-    Some("stale-observation"),
+    capture
+    .verify(target, latest?)
+    .map(fn(e) { e.wire() })
+    .map_err(fn(r) { r.wire() }),
+    Err("stale-observation"),
   )
 }
