@@ -1,0 +1,29 @@
+{
+  "tip": "5407cc450695c34930d0ba6d1e1ab7d28b4f01cf",
+  "from": "b54ab83203d5a1a6360b31d17cef3d710ed9dd9c",
+  "pool": 21,
+  "drawn": {
+    "moonbit": [
+      {
+        "name": "binding.mbt:38:15: replace == with != in Capture::verify [m-3090e796ad245770]",
+        "outcome": "killed"
+      },
+      {
+        "name": "binding.mbt:8:36: replace && with || in Runtime::satisfies [m-805f498ace26f8a3]",
+        "outcome": "killed"
+      },
+      {
+        "name": "binding.mbt:42:23: replace < with > in Capture::verify [m-6f87ee6bc4536a3d]",
+        "outcome": "killed"
+      },
+      {
+        "name": "binding.mbt:36:37: replace && with || in Capture::verify [m-a4da25ea203b9aff]",
+        "outcome": "killed"
+      },
+      {
+        "name": "binding.mbt:42:6: replace self.state.frame < l.frame with false in Capture::verify [m-58fb5470d3ccb3f2]",
+        "outcome": "killed"
+      }
+    ]
+  }
+}
