@@ -4,7 +4,7 @@ import Foundation
 
 /// Names and versions of the Moonlight WebDriver profile.
 public enum MoonlightProfile {
-  public static let version = "1.1"
+  public static let version = "1.2"
   public static let vendorPrefix = "moonlight"
   public static let semanticIdStrategy = "moonlight:semantic-id"
   /// Profile version asked for (MAJOR or MAJOR.MINOR); answered with the version in force.
@@ -15,7 +15,11 @@ public enum MoonlightProfile {
   public static let capabilityScenario = "moonlight:scenario"
   /// Provider identity, answered by the provider.
   public static let capabilityProvider = "moonlight:provider"
-  public static let features: [String] = ["discovery", "inspection", "frames", "reload", "actions", "screenshots", "scrolling"]
+  /// Platform and device family to bind the session to, answered as bound. Only a runtime that satisfies it serves the session; without one New Session fails (target-unavailable). It never changes during the session.
+  public static let capabilityTarget = "moonlight:target"
+  /// The runtime the session renders on, answered by the provider. It never changes during the session.
+  public static let capabilityRuntime = "moonlight:runtime"
+  public static let features: [String] = ["discovery", "inspection", "frames", "reload", "actions", "screenshots", "scrolling", "binding"]
   /// A new frame is available. Frame numbers rise by one per frame of the session; a gap means events were missed.
   public static let eventFrame = "moonlight:scene.frame"
   /// The scene was rebuilt; handles of earlier generations are stale.
@@ -40,7 +44,7 @@ public enum ActionKind: String, Codable, Sendable, CaseIterable {
   case scroll = "scroll"
 }
 
-/// Why a command failed, in an error's data.
+/// Why a command failed, in an error's data, or why a capture does not satisfy a target.
 public enum Reason: String, Codable, Sendable, CaseIterable {
   case ambiguousTarget = "ambiguous-target"
   case missingTarget = "missing-target"
@@ -50,6 +54,20 @@ public enum Reason: String, Codable, Sendable, CaseIterable {
   case versionSkew = "version-skew"
   case unknownScenario = "unknown-scenario"
   case notScrollable = "not-scrollable"
+  case targetUnavailable = "target-unavailable"
+  case targetSwitch = "target-switch"
+  case unknownProvenance = "unknown-provenance"
+  case targetMismatch = "target-mismatch"
+  case inconsistentObservation = "inconsistent-observation"
+  case staleObservation = "stale-observation"
+}
+
+/// How a runtime runs the scene: on hardware of its device family, in another family's compatibility mode (an iOS app on an Apple silicon Mac), in a simulator, or in a virtual machine.
+public enum Environment: String, Codable, Sendable, CaseIterable {
+  case device = "device"
+  case compatibility = "compatibility"
+  case simulator = "simulator"
+  case virtualMachine = "virtual-machine"
 }
 
 /// Error codes this profile answers, as WebDriver defines them.
@@ -90,6 +108,7 @@ public enum Extension: String, Sendable, CaseIterable {
   case reload = "/session/{sessionId}/moonlight/reload"
   case getState = "/session/{sessionId}/moonlight/state"
   case inspect = "/session/{sessionId}/moonlight/inspect"
+  case capture = "/session/{sessionId}/moonlight/capture"
 
   /// URI template of the command.
   public var path: String { rawValue }
@@ -103,6 +122,7 @@ public enum Extension: String, Sendable, CaseIterable {
     case .reload: return "POST"
     case .getState: return "GET"
     case .inspect: return "GET"
+    case .capture: return "GET"
     }
   }
 }
@@ -165,15 +185,19 @@ public struct ScenarioList: Codable, Equatable, Sendable {
 public struct SelectRequest: Codable, Equatable, Sendable {
   public var scenario: String
   public var variant: Variant?
+  /// Must equal the session's target: a Select never binds, switches or drops it.
+  public var target: Target?
 
-  public init(scenario: String, variant: Variant? = nil) {
+  public init(scenario: String, variant: Variant? = nil, target: Target? = nil) {
     self.scenario = scenario
     self.variant = variant
+    self.target = target
   }
 
   enum CodingKeys: String, CodingKey {
     case scenario = "scenario"
     case variant = "variant"
+    case target = "target"
   }
 }
 
@@ -189,8 +213,10 @@ public struct SceneState: Codable, Equatable, Sendable {
   public var revision: Int
   /// Monotonic frame identity within the session.
   public var frame: Int
+  /// What rendered this frame. Absent from a provider older than 1.2: unknown provenance.
+  public var observation: Observation?
 
-  public init(provider: String, session: String, scenario: String, variant: Variant, generation: Int, revision: Int, frame: Int) {
+  public init(provider: String, session: String, scenario: String, variant: Variant, generation: Int, revision: Int, frame: Int, observation: Observation? = nil) {
     self.provider = provider
     self.session = session
     self.scenario = scenario
@@ -198,6 +224,7 @@ public struct SceneState: Codable, Equatable, Sendable {
     self.generation = generation
     self.revision = revision
     self.frame = frame
+    self.observation = observation
   }
 
   enum CodingKeys: String, CodingKey {
@@ -208,6 +235,107 @@ public struct SceneState: Codable, Equatable, Sendable {
     case generation = "generation"
     case revision = "revision"
     case frame = "frame"
+    case observation = "observation"
+  }
+}
+
+/// A platform and device family asked for. Both are open sets, named in lower case as their vendor names them: ios, ipados, macos, android; iphone, ipad, mac, phone.
+public struct Target: Codable, Equatable, Sendable {
+  public var platform: String
+  public var deviceFamily: String
+
+  public init(platform: String, deviceFamily: String) {
+    self.platform = platform
+    self.deviceFamily = deviceFamily
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case platform = "platform"
+    case deviceFamily = "deviceFamily"
+  }
+}
+
+/// The host that actually runs the scene, as the provider observes it, never inferred from size, label or User-Agent.
+public struct Runtime: Codable, Equatable, Sendable {
+  /// The operating system the scene's code runs on.
+  public var platform: String
+  /// The family of the hardware it runs on.
+  public var deviceFamily: String
+  public var environment: Environment
+  public var osVersion: String
+
+  public init(platform: String, deviceFamily: String, environment: Environment, osVersion: String) {
+    self.platform = platform
+    self.deviceFamily = deviceFamily
+    self.environment = environment
+    self.osVersion = osVersion
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case platform = "platform"
+    case deviceFamily = "deviceFamily"
+    case environment = "environment"
+    case osVersion = "osVersion"
+  }
+}
+
+/// The facts of one rendering, bound to its frame.
+public struct Observation: Codable, Equatable, Sendable {
+  /// The session's target; absent in a session started without one.
+  public var target: Target?
+  public var runtime: Runtime
+  /// Text size category the runtime rendered with, as the platform names it.
+  public var textCategory: String
+  /// The scene's rendered bounds, in points.
+  public var bounds: Rect
+  /// Pixels per point.
+  public var scale: Double
+  /// Open set of materials the runtime renders differently from the target's own hardware, such as blur, vibrancy or glass; empty when none.
+  public var limitations: [String]
+
+  public init(target: Target? = nil, runtime: Runtime, textCategory: String, bounds: Rect, scale: Double, limitations: [String]) {
+    self.target = target
+    self.runtime = runtime
+    self.textCategory = textCategory
+    self.bounds = bounds
+    self.scale = scale
+    self.limitations = limitations
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case target = "target"
+    case runtime = "runtime"
+    case textCategory = "textCategory"
+    case bounds = "bounds"
+    case scale = "scale"
+    case limitations = "limitations"
+  }
+}
+
+/// Result of Capture: one frame's image bound to the state it was drawn at.
+public struct Capture: Codable, Equatable, Sendable {
+  public var state: SceneState
+  /// The PNG, base64.
+  public var image: String
+  /// sha256: and the lower-case hex SHA-256 of the PNG bytes.
+  public var digest: String
+  public var pixelWidth: Int
+  public var pixelHeight: Int
+
+  public init(state: SceneState, image: String, digest: String, pixelWidth: Int, pixelHeight: Int) {
+    self.state = state
+    self.image = image
+    self.digest = digest
+    self.pixelWidth = pixelWidth
+    self.pixelHeight = pixelHeight
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case state = "state"
+    case image = "image"
+    case digest = "digest"
+    case pixelWidth = "pixelWidth"
+    case pixelHeight = "pixelHeight"
   }
 }
 
@@ -372,12 +500,15 @@ public struct ErrorData: Codable, Equatable, Sendable {
   public var matches: Int?
   public var generation: Int?
   public var supported: [String]?
+  /// The runtimes the provider has, on target-unavailable.
+  public var runtimes: [Runtime]?
 
-  public init(reason: Reason, matches: Int? = nil, generation: Int? = nil, supported: [String]? = nil) {
+  public init(reason: Reason, matches: Int? = nil, generation: Int? = nil, supported: [String]? = nil, runtimes: [Runtime]? = nil) {
     self.reason = reason
     self.matches = matches
     self.generation = generation
     self.supported = supported
+    self.runtimes = runtimes
   }
 
   enum CodingKeys: String, CodingKey {
@@ -385,6 +516,7 @@ public struct ErrorData: Codable, Equatable, Sendable {
     case matches = "matches"
     case generation = "generation"
     case supported = "supported"
+    case runtimes = "runtimes"
   }
 }
 
@@ -416,12 +548,15 @@ public struct ProviderStatus: Codable, Equatable, Sendable {
   public var message: String
   public var moonlightProvider: String
   public var moonlightProfiles: [String]
+  /// Every runtime the provider can bind a session to; absent before 1.2.
+  public var moonlightRuntimes: [Runtime]?
 
-  public init(ready: Bool, message: String, moonlightProvider: String, moonlightProfiles: [String]) {
+  public init(ready: Bool, message: String, moonlightProvider: String, moonlightProfiles: [String], moonlightRuntimes: [Runtime]? = nil) {
     self.ready = ready
     self.message = message
     self.moonlightProvider = moonlightProvider
     self.moonlightProfiles = moonlightProfiles
+    self.moonlightRuntimes = moonlightRuntimes
   }
 
   enum CodingKeys: String, CodingKey {
@@ -429,5 +564,6 @@ public struct ProviderStatus: Codable, Equatable, Sendable {
     case message = "message"
     case moonlightProvider = "moonlight:provider"
     case moonlightProfiles = "moonlight:profiles"
+    case moonlightRuntimes = "moonlight:runtimes"
   }
 }
