@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "Every provider ships the conformance scenario the profile source defines, so one suite runs against any of them.",
+  "source": "docs/adr/0003-wire-mapping.md:19"
+}

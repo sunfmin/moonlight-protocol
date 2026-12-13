@@ -2,11 +2,13 @@
 // Runs the conformance suite with the pinned WebdriverIO client.
 const usage = `usage: moonlight-conformance [--provider <url>] [--trace <file>] [--only <text>]
        moonlight-conformance --serve <port>
+       moonlight-conformance --list
 
 Without --provider, starts the reference provider on 127.0.0.1 and runs against it.
 With --provider, runs against a live provider at that URL (its WebDriver root).
 --trace writes the reference provider's wire exchange as JSON lines.
 --only runs the cases whose name contains the text.
+--list prints the case names, one per line.
 --serve runs only the reference provider on 127.0.0.1:<port>, until interrupted.
 Exits 0 when every case passes, 1 when one fails.`
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -28,6 +30,7 @@ function clientVersion() {
 const args = process.argv.slice(2)
 const opt = (name) => { const i = args.indexOf(name); return i < 0 ? undefined : args[i + 1] }
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0) }
+if (args.includes('--list')) { console.log(cases.map(([name]) => name).join('\n')); process.exit(0) }
 if (opt('--serve')) {
   const { url } = await startReferenceProvider({ port: Number(opt('--serve')) })
   console.log(`reference provider at ${url}`)

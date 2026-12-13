@@ -63,7 +63,7 @@ export const cases = [
     assert.equal(typeof value['moonlight:provider'], 'string')
   }],
 
-  ['negotiates MAJOR, MAJOR.MINOR or no version to the version in force', async (ctx) => {
+  ['negotiates MAJOR or MAJOR.MINOR or no version to the version in force', async (ctx) => {
     const major = profile.version.split('.')[0]
     for (const asked of [major, profile.version, undefined]) {
       const b = await open(ctx, { 'moonlight:profile': asked })
@@ -91,7 +91,7 @@ export const cases = [
     for (const f of profile.features) assert.ok(features.includes(f), `conformance needs ${f}`)
   }],
 
-  ['discovers, selects and resets scenarios; semantic IDs survive translation', async (ctx) => {
+  ['discovers and selects and resets scenarios while semantic IDs survive translation', async (ctx) => {
     const b = await open(ctx)
     const { scenarios } = await b.moonlightListScenarios()
     const listed = scenarios.find((s) => s.id === scenario.id)
@@ -167,7 +167,7 @@ export const cases = [
     assert.ok(png.readUInt32BE(16) * png.readUInt32BE(20) > el.readUInt32BE(16) * el.readUInt32BE(20), 'a control is smaller than its scene')
   }],
 
-  ['subscribes to frames of its own session, by event or by module', async (ctx) => {
+  ['subscribes to frames of its own session by event or by module', async (ctx) => {
     const b = await open(ctx)
     const { subscription } = await b.sessionSubscribe({ events: ['moonlight:scene.frame'] })
     const start = (await b.moonlightGetState()).frame
@@ -243,7 +243,7 @@ export const cases = [
     assert.deepEqual(await b.findElements(SEMANTIC, 'nothing'), [])
   }],
 
-  ['keeps focus, input and events isolated between simultaneous sessions', async (ctx) => {
+  ['keeps focus and input and events isolated between simultaneous sessions', async (ctx) => {
     const [a, b] = await Promise.all([open(ctx), open(ctx)])
     await Promise.all([a.sessionSubscribe({ events: ['moonlight:scene'] }), b.sessionSubscribe({ events: ['moonlight:scene'] })])
     await Promise.all([

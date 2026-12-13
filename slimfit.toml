@@ -2,6 +2,8 @@
 name = "moonbit"
 preset = "moonbit"
 root = "."
+# The preset's excludes, and the bindings tools/generate.mjs writes from the profile.
+excludes = ["**/testdata/**", "**/node_modules/**", "**/vendor/**", "**/.build/**", "**/build/**", "**/target/**", "**/dist/**", "**/_build/**", "profile.generated.mbt"]
 
 [check]
 mutants_target = "origin/main"
