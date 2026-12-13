@@ -18,10 +18,12 @@ export const REFERENCE_HOSTS = [
 ]
 
 // A Mac with no iPhone or iPad: iOS runs only in compatibility mode and a simulator,
-// and the Mac draws at the iPhone's scale, so its pixels match an iPhone's.
+// and the Mac draws at the iPhone's scale, so its pixels match an iPhone's. Its
+// compatibility mode renders as an iOS app on a Mac does: no safe area, no software
+// keyboard, text that does not grow, the iPad idiom under an iPhone trait override.
 export const MAC_ONLY_HOSTS = [
   { runtime: runtime('macos', 'mac'), scale: 3, textCategory: 'default', limitations: ['glass'] },
-  { runtime: runtime('ios', 'mac', 'compatibility'), scale: 3, textCategory: 'large', limitations: ['glass'] },
+  { runtime: runtime('ios', 'mac', 'compatibility'), scale: 3, textCategory: 'large', limitations: ['glass', 'no-safe-area', 'no-software-keyboard', 'fixed-text-size', 'ipad-idiom'] },
   { runtime: runtime('ios', 'iphone', 'simulator'), scale: 3, textCategory: 'large', limitations: [] },
 ]
 const scenario = profile.conformanceScenario
@@ -48,10 +50,12 @@ export function negotiate(asked, served = profile.version) {
 }
 
 // A target capability or Select parameter, read as the profile's Target.
+const environments = profile.types.Environment.enum
 function targetOf(t) {
   if (t === undefined) return undefined
   if (typeof t?.platform !== 'string' || typeof t?.deviceFamily !== 'string') fail('invalid argument', 'a target needs platform and deviceFamily strings')
-  return { platform: t.platform, deviceFamily: t.deviceFamily }
+  if (t.accept !== undefined && !(Array.isArray(t.accept) && t.accept.every((e) => environments.includes(e)))) fail('invalid argument', `a target's accept lists environments: ${environments.join(', ')}`)
+  return { platform: t.platform, deviceFamily: t.deviceFamily, ...(t.accept ? { accept: t.accept } : {}) }
 }
 
 function templateRoute(command) {
@@ -313,7 +317,7 @@ export async function startReferenceProvider({ port = 0, trace = [], hosts = REF
       const target = legacy ? undefined : targetOf(caps['moonlight:target'])
       const host = legacy ? undefined : target ? hosts.find((h) => satisfies(h.runtime, target)) : hosts[0]
       if (!legacy && !host) {
-        fail('session not created', `no runtime here serves ${target.platform} on ${target.deviceFamily}: connect a provider running on a ${target.deviceFamily} device; a simulator, a virtual machine or another family's host never stands in`, { reason: 'target-unavailable', runtimes: hosts.map((h) => h.runtime) })
+        fail('session not created', `no runtime here serves ${target.platform} on ${target.deviceFamily}: connect a provider running on a ${target.deviceFamily} device; a simulator, a virtual machine or another family's host never stands in, and a compatibility mode only where the target accepts compatibility`, { reason: 'target-unavailable', runtimes: hosts.map((h) => h.runtime) })
       }
       const id = `s${nextSession++}`
       sessions.set(id, new Session(id, scenario.variants[0], emit, { provider: PROVIDER, host, target }))

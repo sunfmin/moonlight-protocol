@@ -89,7 +89,7 @@ pub(all) struct Capture {
   pixel_width : Int32
   pixel_height : Int32
 }
-pub fn Capture::verify(Self, Target, latest? : SceneState) -> Reason?
+pub fn Capture::verify(Self, Target, latest? : SceneState) -> Result[Environment, Reason]
 pub impl @json.FromJson for Capture
 pub impl @json.ToJson for Capture
 
@@ -302,7 +302,9 @@ pub impl @json.ToJson for SelectRequest
 pub(all) struct Target {
   platform : String
   device_family : String
+  accept : Array[Environment]?
 }
+pub fn Target::accepts(Self, Environment) -> Bool
 pub impl @json.FromJson for Target
 pub impl @json.ToJson for Target
 

@@ -1,0 +1,5 @@
+{
+  "mark": "not",
+  "sentence": "Amends [0006](0006-target-and-runtime.md). tide-xcode's iOS host runs its iOS app on an Apple silicon Mac, measured as `{\"iOSAppOnMac\":true,\"idiom\":\"pad\",\"system\":\"iPadOS 27.2\",\"textScales\":false}`, so under 0006 no capture of it could satisfy `ios/iphone` or `ipados/ipad`, and its owner review of iPhone and iPad targets could never open.",
+  "source": "docs/adr/0007-compatibility-opt-in.md:3"
+}

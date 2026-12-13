@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "A simulator or a virtual machine never satisfies a target, listed or not.",
+  "source": "docs/adr/0007-compatibility-opt-in.md:7"
+}

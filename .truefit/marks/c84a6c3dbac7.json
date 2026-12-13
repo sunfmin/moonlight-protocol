@@ -1,0 +1,5 @@
+{
+  "mark": "not",
+  "sentence": "A client passes the opt-in through only where its owner chose it, and shows the environment with each capture it keeps.",
+  "source": "docs/adr/0007-compatibility-opt-in.md:13"
+}

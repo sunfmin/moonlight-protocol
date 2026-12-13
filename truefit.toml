@@ -67,3 +67,21 @@ name = "unknown-provenance-satisfies-no-target"
 says = "Observations from a peer or a recording older than 1.2 stay readable with unknown provenance, and they satisfy no target, as a session started without a target satisfies none."
 source = "docs/adr/0006-target-and-runtime.md:11"
 check = ["test reads an older provider's observations as unknown provenance, binds no target to a session started without one, judges captures as the profile's shared verifications say"]
+
+[[promise]]
+name = "compatibility-only-where-opted-in"
+says = "Claude, for Felix, chose an opt-in per target over relaxing the rule for everyone, so every other consumer keeps the device-only rule."
+source = "docs/adr/0007-compatibility-opt-in.md:5"
+check = ["test serves an iOS target from a Mac's compatibility mode only where the client accepts it, and names it so, never serves an iOS or iPadOS target from a Mac or its compatibility mode or a simulator, judges captures as the profile's shared verifications say"]
+
+[[promise]]
+name = "no-simulator-or-vm-even-opted-in"
+says = "A simulator or a virtual machine never satisfies a target, listed or not."
+source = "docs/adr/0007-compatibility-opt-in.md:9"
+check = ["test serves an iOS target from a Mac's compatibility mode only where the client accepts it, and names it so, judges captures as the profile's shared verifications say"]
+
+[[promise]]
+name = "verify-names-the-environment"
+says = "Verification answers a satisfied capture with its runtime's environment, device or compatibility, so compatibility evidence is never shown as device."
+source = "docs/adr/0007-compatibility-opt-in.md:11"
+check = ["test serves an iOS target from a Mac's compatibility mode only where the client accepts it, and names it so, judges captures as the profile's shared verifications say"]

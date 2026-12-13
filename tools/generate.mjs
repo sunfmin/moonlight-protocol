@@ -24,6 +24,10 @@ const types = Object.entries(profile.types)
 const enums = types.filter(([, t]) => t.enum)
 const structs = types.filter(([, t]) => t.fields)
 const quote = (s) => JSON.stringify(s)
+// A verification expects a Reason or the Environment it is satisfied in, never both or neither.
+for (const v of profile.verifications) {
+  if (!v.expect === !v.satisfied) throw new Error(`verification ${quote(v.name)} needs exactly one of expect and satisfied`)
+}
 
 // ---- MoonBit ----
 
@@ -136,7 +140,7 @@ function moonbitVectors() {
       `  let target : @moonlight_protocol.Target = ${parse('Target', v.target)}`,
       `  let capture : @moonlight_protocol.Capture = ${parse('Capture', v.capture)}`,
       `  let latest : @moonlight_protocol.SceneState? = ${v.latest ? `Some(${parse('SceneState', v.latest)})` : 'None'}`,
-      `  assert_eq(capture.verify(target, latest?=latest).map(fn(r) { r.wire() }), ${v.expect ? `Some(${quote(v.expect)})` : 'None'})`, '}')
+      `  assert_eq(capture.verify(target, latest?=latest).map(fn(e) { e.wire() }).map_err(fn(r) { r.wire() }), ${v.expect ? `Err(${quote(v.expect)})` : `Ok(${quote(v.satisfied)})`})`, '}')
   }
   return out.join('\n') + '\n'
 }
@@ -199,10 +203,10 @@ function swiftVectors() {
     out.push(`  (${quote(v.name)}, ${quote(v.type)}, ${quote(JSON.stringify(v.json))}, ${canonical}, ${!!v.reject}),`)
   }
   out.push(']', '')
-  out.push('/// The profile\'s verifications: a target, a capture, the latest state or nil, and the Reason expected or nil.')
-  out.push('let verifications: [(name: String, target: String, capture: String, latest: String?, expect: String?)] = [')
+  out.push('/// The profile\'s verifications: a target, a capture, the latest state or nil, and the Reason expected or nil, or else the Environment it is satisfied in.')
+  out.push('let verifications: [(name: String, target: String, capture: String, latest: String?, expect: String?, satisfied: String?)] = [')
   for (const v of profile.verifications) {
-    out.push(`  (${quote(v.name)}, ${quote(JSON.stringify(v.target))}, ${quote(JSON.stringify(v.capture))}, ${v.latest ? quote(JSON.stringify(v.latest)) : 'nil'}, ${v.expect ? quote(v.expect) : 'nil'}),`)
+    out.push(`  (${quote(v.name)}, ${quote(JSON.stringify(v.target))}, ${quote(JSON.stringify(v.capture))}, ${v.latest ? quote(JSON.stringify(v.latest)) : 'nil'}, ${v.expect ? quote(v.expect) : 'nil'}, ${v.satisfied ? quote(v.satisfied) : 'nil'}),`)
   }
   out.push(']', '', '/// Decodes a vector as its type and encodes it again.', 'func roundTrip(_ type: String, _ data: Data) throws -> Data {', '  let decoder = JSONDecoder()', '  let encoder = JSONEncoder()', '  switch type {')
   for (const [name] of structs) out.push(`  case ${quote(name)}: return try encoder.encode(decoder.decode(${name}.self, from: data))`)
@@ -239,8 +243,8 @@ function matrix() {
     if (t.enum) out.push(`- **${name}**: ${t.doc} One of ${t.enum.map((v) => `\`${v}\``).join(', ')}.`)
     else out.push(`- **${name}**: ${t.doc} ${t.fields.map((f) => `\`${f.name}\`${f.optional ? '?' : ''}: ${JSON.stringify(f.type).replaceAll('"', '')}`).join(', ')}.`)
   }
-  out.push('', '## Binding observations to a target', '', profile.binding.satisfies, '', profile.binding.verify, '', profile.binding.legacy, '')
-  out.push('| Verification | Expected |', '|---|---|', ...profile.verifications.map((v) => `| ${v.name} | ${v.expect ?? 'satisfied'} |`))
+  out.push('', '## Binding observations to a target', '', profile.binding.satisfies, '', profile.binding.verify, '', profile.binding.verdict, '', profile.binding.legacy, '')
+  out.push('| Verification | Expected |', '|---|---|', ...profile.verifications.map((v) => `| ${v.name} | ${v.expect ?? `satisfied, ${v.satisfied}`} |`))
   const s = profile.conformanceScenario
   out.push('', '## Conformance scenario', '', `\`${s.id}\`: ${s.doc}`, '', s.behavior, '')
   out.push('| Semantic ID | Role | Label (en) | Traits | Container |', '|---|---|---|---|---|')
