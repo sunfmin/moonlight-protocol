@@ -1,0 +1,7 @@
+{
+  "tree": "caf026ed6de254df437aa5eb049ba6d9e6d2d25c+d1fba762150c532c",
+  "picker": "codex:01a26f28-e0be-74d0-9b37-1d2ab2f522bb:default",
+  "author": "claude-code:e6fc228a-23e0-5df8-b398-f85c9938720a:opus",
+  "none": "The MoonBit vectors distinguish all five candidates by checking the device-only default, matching device families, compatibility opt-in, device exclusion, and rejection of explicitly listed simulators and virtual machines.",
+  "added_lines": 20
+}
