@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "Size, labels and User-Agent never stand in for the runtime, because a Mac and an iPhone can draw identical pixels.",
+  "source": "docs/adr/0006-target-and-runtime.md:9"
+}

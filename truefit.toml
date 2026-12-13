@@ -31,3 +31,39 @@ name = "scroll-errors"
 says = "A point on no control is `no such element` (`missing-target`), as for a press; a point on controls outside every scroll container is `element not interactable` (`not-scrollable`)."
 source = "docs/adr/0005-scrolling.md:11"
 check = ["test scrolls a container with a wheel and brings off-screen rows into inspection"]
+
+[[promise]]
+name = "only-a-satisfying-runtime-serves-a-target"
+says = "Only a runtime of that platform and family running on device serves it, so iOS needs an iPhone, iPadOS an iPad and macOS a Mac."
+source = "docs/adr/0006-target-and-runtime.md:7"
+check = ["test binds an iOS target only to an iPhone running on device, binds an iPadOS target only to an iPad running on device, binds a macOS target only to a Mac running on device"]
+
+[[promise]]
+name = "no-host-stands-in-for-a-target"
+says = "A simulator, a virtual machine, a compatibility mode or another family's host never stands in; a provider without such a runtime refuses the target and lists the runtimes it has."
+source = "docs/adr/0006-target-and-runtime.md:7"
+check = ["test never serves an iOS or iPadOS target from a Mac or its compatibility mode or a simulator, refuses a target no runtime serves and names the runtimes it has, judges captures as the profile's shared verifications say"]
+
+[[promise]]
+name = "target-and-runtime-hold-for-the-session"
+says = "The target and runtime hold for the whole session, and a Select never changes them."
+source = "docs/adr/0006-target-and-runtime.md:7"
+check = ["test binds an iOS target only to an iPhone running on device, binds no target to a session started without one"]
+
+[[promise]]
+name = "every-state-carries-its-observation"
+says = "Every state carries the observation of its frame: the target, the runtime the provider observes, and the text category, bounds, scale and material limitations it rendered with."
+source = "docs/adr/0006-target-and-runtime.md:9"
+check = ["test binds an iOS target only to an iPhone running on device, binds an iPadOS target only to an iPad running on device, binds a macOS target only to a Mac running on device"]
+
+[[promise]]
+name = "pixels-never-name-the-host"
+says = "Size, labels and User-Agent never stand in for the runtime, because a Mac and an iPhone can draw identical pixels."
+source = "docs/adr/0006-target-and-runtime.md:9"
+check = ["test tells a Mac capture from an iPhone capture with identical pixels, judges captures as the profile's shared verifications say"]
+
+[[promise]]
+name = "unknown-provenance-satisfies-no-target"
+says = "Observations from a peer or a recording older than 1.2 stay readable with unknown provenance, and they satisfy no target, as a session started without a target satisfies none."
+source = "docs/adr/0006-target-and-runtime.md:11"
+check = ["test reads an older provider's observations as unknown provenance, binds no target to a session started without one, judges captures as the profile's shared verifications say"]

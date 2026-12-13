@@ -412,7 +412,7 @@ export const cases = [
     assert.deepEqual([malformed.status, malformed.value.error], [400, 'invalid argument'])
   }],
 
-  ['never serves an iOS or iPadOS target from a Mac, its compatibility mode or a simulator', async (ctx) => {
+  ['never serves an iOS or iPadOS target from a Mac or its compatibility mode or a simulator', async (ctx) => {
     const mac = await reference(ctx, { hosts: MAC_ONLY_HOSTS })
     const at = { ...ctx, url: mac.url }
     for (const target of [IOS, IPADOS]) await refusesTarget(at, target)

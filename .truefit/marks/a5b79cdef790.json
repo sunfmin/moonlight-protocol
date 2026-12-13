@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "The target and runtime hold for the whole session, and a Select never changes them.",
+  "source": "docs/adr/0006-target-and-runtime.md:7"
+}
