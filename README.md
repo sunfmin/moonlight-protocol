@@ -13,7 +13,7 @@ An open WebDriver profile for independent tools that render, review and replay a
 
 ## Build and check
 
-Needs MoonBit, Swift, Node, slimfit, docfit and truefit. `npm ci --ignore-scripts`, then `./gate.sh`. After editing the profile, run `node tools/generate.mjs` with `~/.moon/bin` on `PATH` and commit what it writes.
+Needs MoonBit, Swift, Node, slimfit, docfit and truefit. `tools/deps.sh`, then `./gate.sh`. After editing the profile, run `node tools/generate.mjs` with `~/.moon/bin` on `PATH` and commit what it writes.
 
 ## Run the suite against a provider
 
