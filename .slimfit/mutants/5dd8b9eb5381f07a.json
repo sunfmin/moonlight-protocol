@@ -1,0 +1,16 @@
+{
+  "tree": "5407cc450695c34930d0ba6d1e1ab7d28b4f01cf+365dd05ff02c75f6",
+  "picker": "codex:01a26e86-8fb2-75c3-a5f8-c793114f3380:default",
+  "author": "claude-code:7ac5438f-9568-5ded-8054-43c8fd362368:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "binding.mbt:30:50: replace && with || in Capture::verify [m-15e27c3d13e43949]",
+        "why": "The inconsistent-size vector gets both dimensions wrong, so it still rejects when either dimension alone can pass the guard.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      }
+    ]
+  },
+  "added_lines": 37
+}

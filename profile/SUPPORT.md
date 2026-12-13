@@ -186,6 +186,7 @@ An observation without provenance, from a provider or a recording older than 1.2
 | a session started without a target satisfies none | target-mismatch |
 | a capture without provenance stays readable and satisfies none | unknown-provenance |
 | pixels that disagree with bounds and scale are inconsistent | inconsistent-observation |
+| a height that disagrees with bounds and scale is inconsistent though the width agrees | inconsistent-observation |
 | a runtime that changed within the session is inconsistent | inconsistent-observation |
 | a capture of another session is inconsistent | inconsistent-observation |
 | a capture older than the latest frame is stale | stale-observation |

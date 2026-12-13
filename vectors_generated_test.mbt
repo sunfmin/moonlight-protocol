@@ -552,6 +552,23 @@ test "verify: pixels that disagree with bounds and scale are inconsistent" {
 }
 
 ///|
+test "verify: a height that disagrees with bounds and scale is inconsistent though the width agrees" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":844}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture.verify(target, latest?).map(fn(r) { r.wire() }),
+    Some("inconsistent-observation"),
+  )
+}
+
+///|
 test "verify: a runtime that changed within the session is inconsistent" {
   let target : @moonlight_protocol.Target = @json.from_json(
     @json.parse("{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}"),
