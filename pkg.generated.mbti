@@ -13,7 +13,11 @@ pub let capability_profile : String
 
 pub let capability_provider : String
 
+pub let capability_runtime : String
+
 pub let capability_scenario : String
+
+pub let capability_target : String
 
 pub let event_action : String
 
@@ -78,6 +82,18 @@ pub impl @json.FromJson for Appearance
 pub impl @json.ToJson for Appearance
 
 #derive(Eq, @debug.Debug)
+pub(all) struct Capture {
+  state : SceneState
+  image : String
+  digest : String
+  pixel_width : Int32
+  pixel_height : Int32
+}
+pub fn Capture::verify(Self, Target, latest? : SceneState) -> Reason?
+pub impl @json.FromJson for Capture
+pub impl @json.ToJson for Capture
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Control {
   element : String
   semantic_id : String
@@ -89,6 +105,18 @@ pub(all) struct Control {
 }
 pub impl @json.FromJson for Control
 pub impl @json.ToJson for Control
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Environment {
+  Device
+  Compatibility
+  Simulator
+  VirtualMachine
+}
+pub fn Environment::from_wire(String) -> Self?
+pub fn Environment::wire(Self) -> String
+pub impl @json.FromJson for Environment
+pub impl @json.ToJson for Environment
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ErrorCode {
@@ -113,6 +141,7 @@ pub(all) struct ErrorData {
   matches : Int32?
   generation : Int32?
   supported : Array[String]?
+  runtimes : Array[Runtime]?
 }
 pub impl @json.FromJson for ErrorData
 pub impl @json.ToJson for ErrorData
@@ -135,6 +164,7 @@ pub(all) enum Extension {
   Reload
   GetState
   Inspect
+  Capture
 }
 pub fn Extension::http_method(Self) -> String
 pub fn Extension::path(Self) -> String
@@ -146,6 +176,18 @@ pub(all) struct Inspection {
 }
 pub impl @json.FromJson for Inspection
 pub impl @json.ToJson for Inspection
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Observation {
+  target : Target?
+  runtime : Runtime
+  text_category : String
+  bounds : Rect
+  scale : Double
+  limitations : Array[String]
+}
+pub impl @json.FromJson for Observation
+pub impl @json.ToJson for Observation
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Outcome {
@@ -161,6 +203,7 @@ pub(all) struct ProviderStatus {
   message : String
   moonlight_provider : String
   moonlight_profiles : Array[String]
+  moonlight_runtimes : Array[Runtime]?
 }
 pub impl @json.FromJson for ProviderStatus
 pub impl @json.ToJson for ProviderStatus
@@ -175,6 +218,12 @@ pub(all) enum Reason {
   VersionSkew
   UnknownScenario
   NotScrollable
+  TargetUnavailable
+  TargetSwitch
+  UnknownProvenance
+  TargetMismatch
+  InconsistentObservation
+  StaleObservation
 }
 pub fn Reason::from_wire(String) -> Self?
 pub fn Reason::wire(Self) -> String
@@ -198,6 +247,17 @@ pub(all) struct ReloadEvent {
 }
 pub impl @json.FromJson for ReloadEvent
 pub impl @json.ToJson for ReloadEvent
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Runtime {
+  platform : String
+  device_family : String
+  environment : Environment
+  os_version : String
+}
+pub fn Runtime::satisfies(Self, Target) -> Bool
+pub impl @json.FromJson for Runtime
+pub impl @json.ToJson for Runtime
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Scenario {
@@ -224,6 +284,7 @@ pub(all) struct SceneState {
   generation : Int32
   revision : Int32
   frame : Int32
+  observation : Observation?
 }
 pub impl @json.FromJson for SceneState
 pub impl @json.ToJson for SceneState
@@ -232,9 +293,18 @@ pub impl @json.ToJson for SceneState
 pub(all) struct SelectRequest {
   scenario : String
   variant : Variant?
+  target : Target?
 }
 pub impl @json.FromJson for SelectRequest
 pub impl @json.ToJson for SelectRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Target {
+  platform : String
+  device_family : String
+}
+pub impl @json.FromJson for Target
+pub impl @json.ToJson for Target
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Variant {

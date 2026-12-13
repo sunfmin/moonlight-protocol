@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "A simulator, a virtual machine, a compatibility mode or another family's host never stands in; a provider without such a runtime refuses the target and lists the runtimes it has.",
+  "source": "docs/adr/0006-target-and-runtime.md:7"
+}

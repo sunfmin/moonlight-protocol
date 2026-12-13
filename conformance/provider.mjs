@@ -2,11 +2,28 @@
 // It serves the conformance scenario over WebDriver Classic (HTTP) and BiDi
 // (WebSocket) on loopback only, and records the wire exchange as a trace.
 import http from 'node:http'
+import { createHash } from 'node:crypto'
 import { deflateSync } from 'node:zlib'
 import { WebSocketServer } from 'ws'
-import { profile, ELEMENT_KEY } from './profile.mjs'
+import { profile, ELEMENT_KEY, satisfies } from './profile.mjs'
 
-const PROVIDER = `moonlight-reference/${profile.version}`
+const runtime = (platform, deviceFamily, environment = 'device') => ({ platform, deviceFamily, environment, osVersion: '26.2' })
+
+// The hosts the reference provider renders on, each as a provider observes it.
+// The Mac comes first: a session started without a target renders there.
+export const REFERENCE_HOSTS = [
+  { runtime: runtime('macos', 'mac'), scale: 2, textCategory: 'default', limitations: [] },
+  { runtime: runtime('ios', 'iphone'), scale: 3, textCategory: 'large', limitations: [] },
+  { runtime: runtime('ipados', 'ipad'), scale: 2, textCategory: 'large', limitations: [] },
+]
+
+// A Mac with no iPhone or iPad: iOS runs only in compatibility mode and a simulator,
+// and the Mac draws at the iPhone's scale, so its pixels match an iPhone's.
+export const MAC_ONLY_HOSTS = [
+  { runtime: runtime('macos', 'mac'), scale: 3, textCategory: 'default', limitations: ['glass'] },
+  { runtime: runtime('ios', 'mac', 'compatibility'), scale: 3, textCategory: 'large', limitations: ['glass'] },
+  { runtime: runtime('ios', 'iphone', 'simulator'), scale: 3, textCategory: 'large', limitations: [] },
+]
 const scenario = profile.conformanceScenario
 const errorStatus = Object.fromEntries(profile.errors.map((e) => [e.code, e.status]))
 const eventNames = new Set(profile.bidi.events.map((e) => e.name))
@@ -28,6 +45,13 @@ export function negotiate(asked, served = profile.version) {
   const m = /^(\d+)(?:\.(\d+))?$/.exec(String(asked))
   if (m && Number(m[1]) === major && Number(m[2] ?? 0) <= minor) return served
   fail('session not created', `profile ${asked} is not served`, { reason: 'version-skew', supported: [served] })
+}
+
+// A target capability or Select parameter, read as the profile's Target.
+function targetOf(t) {
+  if (t === undefined) return undefined
+  if (typeof t?.platform !== 'string' || typeof t?.deviceFamily !== 'string') fail('invalid argument', 'a target needs platform and deviceFamily strings')
+  return { platform: t.platform, deviceFamily: t.deviceFamily }
 }
 
 function templateRoute(command) {
@@ -58,9 +82,12 @@ function png(width, height, [r, g, b]) {
 }
 
 class Session {
-  constructor(id, variant, emit) {
+  // binding is { provider, host, target } of the provider's New Session; host is
+  // undefined for a provider older than 1.2.
+  constructor(id, variant, emit, binding) {
     this.id = id
     this.emit = emit
+    this.binding = binding
     this.subscriptions = new Map()
     this.timeouts = { script: 30000, pageLoad: 300000, implicit: 0 }
     this.pointer = { x: 0, y: 0 }
@@ -96,7 +123,12 @@ class Session {
   }
 
   state() {
-    return { provider: PROVIDER, session: this.id, scenario: scenario.id, variant: this.variant, generation: this.generation, revision: this.revision, frame: this.frame }
+    const { provider, host, target } = this.binding
+    const observation = host && {
+      ...(target ? { target } : {}), runtime: host.runtime, textCategory: host.textCategory,
+      bounds: { x: 0, y: 0, width: this.variant.width, height: this.variant.height }, scale: host.scale, limitations: host.limitations,
+    }
+    return { provider, session: this.id, scenario: scenario.id, variant: this.variant, generation: this.generation, revision: this.revision, frame: this.frame, ...(host ? { observation } : {}) }
   }
 
   handle(index) { return `${this.id}.g${this.generation}.e${index}` }
@@ -230,11 +262,24 @@ class Session {
   // The rect of an action's element origin, or null for the viewport.
   origin(a) { return a.origin && typeof a.origin === 'object' ? this.rect(this.controls[this.control(a.origin[ELEMENT_KEY])]) : null }
 
-  screenshot(rect) {
-    const dark = this.variant.appearance === 'dark'
+  // A PNG of the scene's look now: it depends on the variant and revision alone, never on the host.
+  pixels(width, height) {
     const shade = (this.revision * 37) % 200
+    return png(width, height, this.variant.appearance === 'dark' ? [20, 20, 30 + shade / 4] : [235, 235, 55 + shade])
+  }
+
+  screenshot(rect) {
     const { width, height } = rect ?? this.variant
-    return png(Math.ceil(width / 10), Math.ceil(height / 10), dark ? [20, 20, 30 + shade / 4] : [235, 235, 55 + shade]).toString('base64')
+    return this.pixels(Math.ceil(width / 10), Math.ceil(height / 10)).toString('base64')
+  }
+
+  // The frame's PNG at the host's scale, with the state it was drawn at: no frame comes between.
+  capture() {
+    const state = this.state()
+    const pixelWidth = Math.round(state.observation.bounds.width * state.observation.scale)
+    const pixelHeight = Math.round(state.observation.bounds.height * state.observation.scale)
+    const bytes = this.pixels(pixelWidth, pixelHeight)
+    return { state, image: bytes.toString('base64'), digest: `sha256:${createHash('sha256').update(bytes).digest('hex')}`, pixelWidth, pixelHeight }
   }
 
   publish(method, params) {
@@ -242,10 +287,17 @@ class Session {
   }
 }
 
-export async function startReferenceProvider({ port = 0, trace = [] } = {}) {
+// Session ids are unique across the reference providers of one process, as a client may hold sessions of several.
+let nextSession = 1
+
+// hosts: the runtimes it can bind a session to. legacy: serve profile 1.1, from before
+// binding, as an older provider does.
+export async function startReferenceProvider({ port = 0, trace = [], hosts = REFERENCE_HOSTS, legacy = false } = {}) {
+  const served = legacy ? '1.1' : profile.version
+  const PROVIDER = `moonlight-reference/${served}`
+  const features = profile.features.filter((f) => !legacy || f !== 'binding')
   const sessions = new Map()
   const sockets = new Map()
-  let nextSession = 1
   let nextSubscription = 1
   const record = (entry) => trace.push(JSON.parse(JSON.stringify(entry, (k, v) => (typeof v === 'string' && v.length > 120 ? `${v.slice(0, 40)}…(${v.length} chars)` : v))))
   const send = (ws, message) => { record({ ws: '←', ...message }); ws.send(JSON.stringify(message)) }
@@ -253,17 +305,23 @@ export async function startReferenceProvider({ port = 0, trace = [] } = {}) {
   const session = (id) => sessions.get(id) ?? fail('invalid session id', `no session ${id}`)
 
   const handlers = {
-    'Status': () => ({ ready: true, message: 'ready', 'moonlight:provider': PROVIDER, 'moonlight:profiles': [profile.version] }),
+    'Status': () => ({ ready: true, message: 'ready', 'moonlight:provider': PROVIDER, 'moonlight:profiles': [served], ...(legacy ? {} : { 'moonlight:runtimes': hosts.map((h) => h.runtime) }) }),
     'New Session': (_, body) => {
       const caps = { ...body?.capabilities?.alwaysMatch, ...(body?.capabilities?.firstMatch?.[0] ?? {}) }
-      const version = negotiate(caps['moonlight:profile'])
+      const version = negotiate(caps['moonlight:profile'], served)
       if (caps['moonlight:scenario'] !== undefined && caps['moonlight:scenario'] !== scenario.id) fail('session not created', `no scenario ${caps['moonlight:scenario']}`, { reason: 'unknown-scenario' })
+      const target = legacy ? undefined : targetOf(caps['moonlight:target'])
+      const host = legacy ? undefined : target ? hosts.find((h) => satisfies(h.runtime, target)) : hosts[0]
+      if (!legacy && !host) {
+        fail('session not created', `no runtime here serves ${target.platform} on ${target.deviceFamily}: connect a provider running on a ${target.deviceFamily} device; a simulator, a virtual machine or another family's host never stands in`, { reason: 'target-unavailable', runtimes: hosts.map((h) => h.runtime) })
+      }
       const id = `s${nextSession++}`
-      sessions.set(id, new Session(id, scenario.variants[0], emit))
+      sessions.set(id, new Session(id, scenario.variants[0], emit, { provider: PROVIDER, host, target }))
       return {
         sessionId: id,
         capabilities: {
-          browserName: 'moonlight', 'moonlight:profile': version, 'moonlight:features': profile.features, 'moonlight:provider': PROVIDER,
+          browserName: 'moonlight', 'moonlight:profile': version, 'moonlight:features': features, 'moonlight:provider': PROVIDER,
+          ...(host ? { 'moonlight:runtime': host.runtime } : {}), ...(target ? { 'moonlight:target': target } : {}),
           ...(caps.webSocketUrl === true ? { webSocketUrl: `ws://127.0.0.1:${server.address().port}/session/${id}` } : {}),
         },
       }
@@ -317,6 +375,10 @@ export async function startReferenceProvider({ port = 0, trace = [] } = {}) {
       if (body?.scenario !== scenario.id) fail('invalid argument', `no scenario ${body?.scenario}`, { reason: 'unknown-scenario' })
       const variant = body.variant ?? scenario.variants[0]
       if (!scenario.variants.some((v) => JSON.stringify(v) === JSON.stringify(variant))) fail('invalid argument', 'the scenario offers no such variant', { reason: 'unsupported-feature' })
+      const bound = s.binding.target
+      if (!legacy && body.target !== undefined && JSON.stringify(targetOf(body.target)) !== JSON.stringify(bound)) {
+        fail('invalid argument', `the session's target is ${bound ? `${bound.platform} on ${bound.deviceFamily}` : 'none'}; start a new session for another`, { reason: 'target-switch' })
+      }
       s.select(variant)
       return s.state()
     },
@@ -324,6 +386,7 @@ export async function startReferenceProvider({ port = 0, trace = [] } = {}) {
     'Reload': (p) => { const s = session(p.sessionId); s.reload(); return s.state() },
     'Get State': (p) => session(p.sessionId).state(),
     'Inspect': (p) => session(p.sessionId).inspect(),
+    'Capture': (p) => session(p.sessionId).capture(),
   }
   for (const r of routes) if (r.support !== 'unsupported' && !handlers[r.command]) throw new Error(`no handler for ${r.command}`)
 
@@ -348,6 +411,7 @@ export async function startReferenceProvider({ port = 0, trace = [] } = {}) {
         if (!route) fail('unknown command', `${req.method} ${path} is not a command`)
         const params = Object.fromEntries(route.regex.exec(path).slice(1).map((v, i) => [route.names[i], decodeURIComponent(v)]))
         if (params.sessionId) session(params.sessionId)
+        if (legacy && route.feature === 'binding') fail('unknown command', `${route.command} is not in profile ${served}`)
         if (route.support === 'unsupported') fail('unsupported operation', `${route.command} is outside the Moonlight profile`, { reason: 'unsupported-feature' })
         answer(res, 200, handlers[route.command](params, body))
       } catch (e) {

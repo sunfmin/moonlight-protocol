@@ -2,13 +2,13 @@
 
 An open WebDriver profile for independent tools that render, review and replay application scenes. A client can address one application scene on another machine without taking over that machine's desktop.
 
-[Transport and compatibility](docs/adr/0001-webdriver-profile.md) · [Session isolation and evidence](docs/adr/0002-scene-boundary.md) · [Wire mapping](docs/adr/0003-wire-mapping.md) · [Source and conformance](docs/adr/0004-one-source-and-conformance.md) · [Scrolling](docs/adr/0005-scrolling.md) · [Vocabulary](GLOSSARY.md) · [Support matrix](profile/SUPPORT.md)
+[Transport and compatibility](docs/adr/0001-webdriver-profile.md) · [Session isolation and evidence](docs/adr/0002-scene-boundary.md) · [Wire mapping](docs/adr/0003-wire-mapping.md) · [Source and conformance](docs/adr/0004-one-source-and-conformance.md) · [Scrolling](docs/adr/0005-scrolling.md) · [Target and runtime](docs/adr/0006-target-and-runtime.md) · [Vocabulary](GLOSSARY.md) · [Support matrix](profile/SUPPORT.md)
 
 ## What is where
 
 - `profile/moonlight.profile.json`: the profile, the one source of everything below.
 - `tools/generate.mjs`: writes the bindings, the shared vectors and `profile/SUPPORT.md` from it; `--check` reports drift.
-- MoonBit bindings at the top (`moon.pkg`), Swift bindings under `swift/` (`Package.swift`).
+- MoonBit bindings at the top (`moon.pkg`), Swift bindings under `swift/` (`Package.swift`); beside the generated files, `binding.mbt` and `swift/Sources/MoonlightProtocol/Binding.swift` hold the binding rule, held to the profile's verifications.
 - `conformance/`: the reference provider, the WebdriverIO suite and `conformance/interop-trace.jsonl`, a recorded run.
 
 ## Build and check

@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "Only a runtime of that platform and family running on device serves it, so iOS needs an iPhone, iPadOS an iPad and macOS a Mac.",
+  "source": "docs/adr/0006-target-and-runtime.md:7"
+}

@@ -22,3 +22,14 @@ func vector(_ name: String) throws {
   #expect(ErrorCode.staleElementReference.httpStatus == 404)
   #expect(ErrorCode(rawValue: "unsupported operation") == .unsupportedOperation)
 }
+
+/// Every shared verification judges its capture as the profile's binding rule says.
+@Test(arguments: verifications.map(\.name))
+func verification(_ name: String) throws {
+  let v = verifications.first { $0.name == name }!
+  let decoder = JSONDecoder()
+  let target = try decoder.decode(Target.self, from: Data(v.target.utf8))
+  let capture = try decoder.decode(Capture.self, from: Data(v.capture.utf8))
+  let latest = try v.latest.map { try decoder.decode(SceneState.self, from: Data($0.utf8)) }
+  #expect(capture.verify(target, latest: latest)?.rawValue == v.expect)
+}

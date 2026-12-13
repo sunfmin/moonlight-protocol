@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "Every state carries the observation of its frame: the target, the runtime the provider observes, and the text category, bounds, scale and material limitations it rendered with.",
+  "source": "docs/adr/0006-target-and-runtime.md:9"
+}

@@ -269,3 +269,353 @@ test "vector: status rejects string ready" {
   }
   assert_true(decoded is None)
 }
+
+///|
+test "vector: bound scene state" {
+  let input = @json.parse(
+    "{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}}",
+  )
+  let decoded : @moonlight_protocol.SceneState = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}}",
+    ),
+  )
+}
+
+///|
+test "vector: observation keeps a fractional scale" {
+  let input = @json.parse(
+    "{\"target\":{\"platform\":\"android\",\"deviceFamily\":\"phone\"},\"runtime\":{\"platform\":\"android\",\"deviceFamily\":\"phone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":411,\"height\":914},\"scale\":2.625,\"limitations\":[\"blur\"]}",
+  )
+  let decoded : @moonlight_protocol.Observation = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"target\":{\"platform\":\"android\",\"deviceFamily\":\"phone\"},\"runtime\":{\"platform\":\"android\",\"deviceFamily\":\"phone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":411,\"height\":914},\"scale\":2.625,\"limitations\":[\"blur\"]}",
+    ),
+  )
+}
+
+///|
+test "vector: observation rejects missing runtime" {
+  let input = @json.parse(
+    "{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}",
+  )
+  let decoded : @moonlight_protocol.Observation? = Some(@json.from_json(input)) catch {
+    _ => None
+  }
+  assert_true(decoded is None)
+}
+
+///|
+test "vector: runtime rejects unknown environment" {
+  let input = @json.parse(
+    "{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"emulated-somehow\",\"osVersion\":\"26.2\"}",
+  )
+  let decoded : @moonlight_protocol.Runtime? = Some(@json.from_json(input)) catch {
+    _ => None
+  }
+  assert_true(decoded is None)
+}
+
+///|
+test "vector: runtime rejects missing environment" {
+  let input = @json.parse(
+    "{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"osVersion\":\"26.2\"}",
+  )
+  let decoded : @moonlight_protocol.Runtime? = Some(@json.from_json(input)) catch {
+    _ => None
+  }
+  assert_true(decoded is None)
+}
+
+///|
+test "vector: capture" {
+  let input = @json.parse(
+    "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+  )
+  let decoded : @moonlight_protocol.Capture = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+}
+
+///|
+test "vector: select with target" {
+  let input = @json.parse(
+    "{\"scenario\":\"moonlight.conformance\",\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}}",
+  )
+  let decoded : @moonlight_protocol.SelectRequest = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"scenario\":\"moonlight.conformance\",\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}}",
+    ),
+  )
+}
+
+///|
+test "vector: provider status with runtimes" {
+  let input = @json.parse(
+    "{\"ready\":true,\"message\":\"ready\",\"moonlight:provider\":\"p\",\"moonlight:profiles\":[\"1.2\"],\"moonlight:runtimes\":[{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"environment\":\"device\",\"osVersion\":\"26.2\"},{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"}]}",
+  )
+  let decoded : @moonlight_protocol.ProviderStatus = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"ready\":true,\"message\":\"ready\",\"moonlight:provider\":\"p\",\"moonlight:profiles\":[\"1.2\"],\"moonlight:runtimes\":[{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"environment\":\"device\",\"osVersion\":\"26.2\"},{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"}]}",
+    ),
+  )
+}
+
+///|
+test "vector: target unavailable error" {
+  let input = @json.parse(
+    "{\"error\":\"session not created\",\"message\":\"no runtime serves ios/iphone: connect a provider running on an iphone device\",\"stacktrace\":\"\",\"data\":{\"reason\":\"target-unavailable\",\"runtimes\":[{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"environment\":\"device\",\"osVersion\":\"26.2\"},{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"simulator\",\"osVersion\":\"26.2\"}]}}",
+  )
+  let decoded : @moonlight_protocol.ErrorValue = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"error\":\"session not created\",\"message\":\"no runtime serves ios/iphone: connect a provider running on an iphone device\",\"stacktrace\":\"\",\"data\":{\"reason\":\"target-unavailable\",\"runtimes\":[{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"environment\":\"device\",\"osVersion\":\"26.2\"},{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"simulator\",\"osVersion\":\"26.2\"}]}}",
+    ),
+  )
+}
+
+///|
+test "verify: an iPhone capture satisfies an iOS target" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = Some(
+    @json.from_json(
+      @json.parse(
+        "{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}}",
+      ),
+    ),
+  )
+  assert_eq(capture.verify(target, latest?).map(fn(r) { r.wire() }), None)
+}
+
+///|
+test "verify: an iPad capture satisfies an iPadOS target" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"ipados\",\"deviceFamily\":\"ipad\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ipados\",\"deviceFamily\":\"ipad\"},\"runtime\":{\"platform\":\"ipados\",\"deviceFamily\":\"ipad\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":2,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":780,\"pixelHeight\":1688}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(capture.verify(target, latest?).map(fn(r) { r.wire() }), None)
+}
+
+///|
+test "verify: a Mac capture satisfies a macOS target" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"macos\",\"deviceFamily\":\"mac\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"macos\",\"deviceFamily\":\"mac\"},\"runtime\":{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":2,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":780,\"pixelHeight\":1688}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(capture.verify(target, latest?).map(fn(r) { r.wire() }), None)
+}
+
+///|
+test "verify: a capture on another platform satisfies its own target" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"android\",\"deviceFamily\":\"phone\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"android\",\"deviceFamily\":\"phone\"},\"runtime\":{\"platform\":\"android\",\"deviceFamily\":\"phone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":411,\"height\":914},\"scale\":2.625,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1079,\"pixelHeight\":2399}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(capture.verify(target, latest?).map(fn(r) { r.wire() }), None)
+}
+
+///|
+test "verify: a Mac capture with identical pixels does not satisfy an iOS target" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"macos\",\"deviceFamily\":\"mac\"},\"runtime\":{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture.verify(target, latest?).map(fn(r) { r.wire() }),
+    Some("target-mismatch"),
+  )
+}
+
+///|
+test "verify: an iOS app on an Apple silicon Mac does not satisfy an iOS target" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"mac\",\"environment\":\"compatibility\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture.verify(target, latest?).map(fn(r) { r.wire() }),
+    Some("target-mismatch"),
+  )
+}
+
+///|
+test "verify: a simulator does not satisfy an iOS target" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"simulator\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture.verify(target, latest?).map(fn(r) { r.wire() }),
+    Some("target-mismatch"),
+  )
+}
+
+///|
+test "verify: a session started without a target satisfies none" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture.verify(target, latest?).map(fn(r) { r.wire() }),
+    Some("target-mismatch"),
+  )
+}
+
+///|
+test "verify: a capture without provenance stays readable and satisfies none" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture.verify(target, latest?).map(fn(r) { r.wire() }),
+    Some("unknown-provenance"),
+  )
+}
+
+///|
+test "verify: pixels that disagree with bounds and scale are inconsistent" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":390,\"pixelHeight\":844}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = None
+  assert_eq(
+    capture.verify(target, latest?).map(fn(r) { r.wire() }),
+    Some("inconsistent-observation"),
+  )
+}
+
+///|
+test "verify: a runtime that changed within the session is inconsistent" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = Some(
+    @json.from_json(
+      @json.parse(
+        "{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":2,\"frame\":2,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.3\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}}",
+      ),
+    ),
+  )
+  assert_eq(
+    capture.verify(target, latest?).map(fn(r) { r.wire() }),
+    Some("inconsistent-observation"),
+  )
+}
+
+///|
+test "verify: a capture of another session is inconsistent" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = Some(
+    @json.from_json(
+      @json.parse(
+        "{\"provider\":\"p\",\"session\":\"s2\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}}",
+      ),
+    ),
+  )
+  assert_eq(
+    capture.verify(target, latest?).map(fn(r) { r.wire() }),
+    Some("inconsistent-observation"),
+  )
+}
+
+///|
+test "verify: a capture older than the latest frame is stale" {
+  let target : @moonlight_protocol.Target = @json.from_json(
+    @json.parse("{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"}"),
+  )
+  let capture : @moonlight_protocol.Capture = @json.from_json(
+    @json.parse(
+      "{\"state\":{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":1,\"frame\":1,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}},\"image\":\"iVBORw0KGgo=\",\"digest\":\"sha256:3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f\",\"pixelWidth\":1170,\"pixelHeight\":2532}",
+    ),
+  )
+  let latest : @moonlight_protocol.SceneState? = Some(
+    @json.from_json(
+      @json.parse(
+        "{\"provider\":\"p\",\"session\":\"s1\",\"scenario\":\"moonlight.conformance\",\"variant\":{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\"},\"generation\":1,\"revision\":3,\"frame\":3,\"observation\":{\"target\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\"},\"runtime\":{\"platform\":\"ios\",\"deviceFamily\":\"iphone\",\"environment\":\"device\",\"osVersion\":\"26.2\"},\"textCategory\":\"large\",\"bounds\":{\"x\":0,\"y\":0,\"width\":390,\"height\":844},\"scale\":3,\"limitations\":[]}}",
+      ),
+    ),
+  )
+  assert_eq(
+    capture.verify(target, latest?).map(fn(r) { r.wire() }),
+    Some("stale-observation"),
+  )
+}

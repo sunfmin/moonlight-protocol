@@ -29,7 +29,7 @@ const quote = (s) => JSON.stringify(s)
 
 function mbType(t) {
   if (Array.isArray(t)) return `Array[${mbType(t[0])}]`
-  return { string: 'String', int: 'Int', bool: 'Bool' }[t] ?? t
+  return { string: 'String', int: 'Int', bool: 'Bool', number: 'Double' }[t] ?? t
 }
 
 function moonbit() {
@@ -130,6 +130,14 @@ function moonbitVectors() {
     }
     out.push('}')
   }
+  for (const v of profile.verifications) {
+    const parse = (type, j) => `@json.from_json(@json.parse(${quote(JSON.stringify(j))}))`
+    out.push('', '///|', `test ${quote(`verify: ${v.name}`)} {`,
+      `  let target : @moonlight_protocol.Target = ${parse('Target', v.target)}`,
+      `  let capture : @moonlight_protocol.Capture = ${parse('Capture', v.capture)}`,
+      `  let latest : @moonlight_protocol.SceneState? = ${v.latest ? `Some(${parse('SceneState', v.latest)})` : 'None'}`,
+      `  assert_eq(capture.verify(target, latest?=latest).map(fn(r) { r.wire() }), ${v.expect ? `Some(${quote(v.expect)})` : 'None'})`, '}')
+  }
   return out.join('\n') + '\n'
 }
 
@@ -137,7 +145,7 @@ function moonbitVectors() {
 
 function swType(t) {
   if (Array.isArray(t)) return `[${swType(t[0])}]`
-  return { string: 'String', int: 'Int', bool: 'Bool' }[t] ?? t
+  return { string: 'String', int: 'Int', bool: 'Bool', number: 'Double' }[t] ?? t
 }
 
 function swift() {
@@ -190,6 +198,12 @@ function swiftVectors() {
     const canonical = v.reject ? 'nil' : quote(JSON.stringify(v.canonical ?? v.json))
     out.push(`  (${quote(v.name)}, ${quote(v.type)}, ${quote(JSON.stringify(v.json))}, ${canonical}, ${!!v.reject}),`)
   }
+  out.push(']', '')
+  out.push('/// The profile\'s verifications: a target, a capture, the latest state or nil, and the Reason expected or nil.')
+  out.push('let verifications: [(name: String, target: String, capture: String, latest: String?, expect: String?)] = [')
+  for (const v of profile.verifications) {
+    out.push(`  (${quote(v.name)}, ${quote(JSON.stringify(v.target))}, ${quote(JSON.stringify(v.capture))}, ${v.latest ? quote(JSON.stringify(v.latest)) : 'nil'}, ${v.expect ? quote(v.expect) : 'nil'}),`)
+  }
   out.push(']', '', '/// Decodes a vector as its type and encodes it again.', 'func roundTrip(_ type: String, _ data: Data) throws -> Data {', '  let decoder = JSONDecoder()', '  let encoder = JSONEncoder()', '  switch type {')
   for (const [name] of structs) out.push(`  case ${quote(name)}: return try encoder.encode(decoder.decode(${name}.self, from: data))`)
   out.push('  default: fatalError("no type \\(type)")', '  }', '}')
@@ -225,6 +239,8 @@ function matrix() {
     if (t.enum) out.push(`- **${name}**: ${t.doc} One of ${t.enum.map((v) => `\`${v}\``).join(', ')}.`)
     else out.push(`- **${name}**: ${t.doc} ${t.fields.map((f) => `\`${f.name}\`${f.optional ? '?' : ''}: ${JSON.stringify(f.type).replaceAll('"', '')}`).join(', ')}.`)
   }
+  out.push('', '## Binding observations to a target', '', profile.binding.satisfies, '', profile.binding.verify, '', profile.binding.legacy, '')
+  out.push('| Verification | Expected |', '|---|---|', ...profile.verifications.map((v) => `| ${v.name} | ${v.expect ?? 'satisfied'} |`))
   const s = profile.conformanceScenario
   out.push('', '## Conformance scenario', '', `\`${s.id}\`: ${s.doc}`, '', s.behavior, '')
   out.push('| Semantic ID | Role | Label (en) | Traits | Container |', '|---|---|---|---|---|')

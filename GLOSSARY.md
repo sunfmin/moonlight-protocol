@@ -6,6 +6,10 @@
 - A **scenario** is a named, reproducible starting point and expected behavior supplied by the application.
 - A **variant** selects the environment of a rendering, including locale, size and appearance.
 - A **semantic ID** is an application-defined identifier for the same logical control across renderings.
+- A **target** is the platform and device family a session asks to be rendered for, such as iOS on an iPhone. It never changes during the session.
+- A **runtime** is the host that actually runs a session's scene, as the provider observes it: its platform, device family, environment and OS version. It **satisfies** a target when platform and family match and it runs on device, never in a simulator, a virtual machine or a compatibility mode.
+- An **observation** is the provenance of a frame: its target, runtime, text category, bounds, scale and material limitations. A frame without one has **unknown provenance** and satisfies no target.
+- A **capture** is one frame's image bound to the state and observation it was drawn at, with the image's digest.
 - A **frame** is an observation of a session at a particular revision. Clients can discard it after display.
 - A **generation** counts rebuilds of a session's scene: select, reset and reload start a new one, and handles of earlier generations are stale.
 - A **scroll container** is a control whose content can extend past its rect. A wheel scroll moves that content, and a control inside it is in the scene only while it overlaps the container's rect.

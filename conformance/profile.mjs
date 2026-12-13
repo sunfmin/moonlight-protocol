@@ -23,3 +23,25 @@ export function addExtensionCommands(browser) {
   }
   return browser
 }
+
+// Equal in every field the profile defines for the type, in any key order.
+const same = (type, a, b) => !!a && !!b && profile.types[type].fields.every((f) => JSON.stringify(a[f.name]) === JSON.stringify(b[f.name]))
+
+// profile.binding.satisfies: the same platform and device family, on device.
+export const satisfies = (runtime, target) =>
+  runtime.platform === target.platform && runtime.deviceFamily === target.deviceFamily && runtime.environment === 'device'
+
+// profile.binding.verify: null when the capture satisfies the target, else the Reason.
+export function verify(target, capture, latest) {
+  const o = capture.state.observation
+  if (!o) return 'unknown-provenance'
+  if (!same('Target', o.target, target) || !satisfies(o.runtime, target)) return 'target-mismatch'
+  const within = (pixels, points) => Math.abs(pixels - points * o.scale) < 1
+  if (!within(capture.pixelWidth, o.bounds.width) || !within(capture.pixelHeight, o.bounds.height)) return 'inconsistent-observation'
+  if (latest) {
+    const l = latest.observation
+    if (latest.provider !== capture.state.provider || latest.session !== capture.state.session || !l || !same('Target', l.target, o.target) || !same('Runtime', l.runtime, o.runtime)) return 'inconsistent-observation'
+    if (capture.state.frame < latest.frame) return 'stale-observation'
+  }
+  return null
+}
