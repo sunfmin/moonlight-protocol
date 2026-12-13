@@ -226,9 +226,9 @@ function matrix() {
     else out.push(`- **${name}**: ${t.doc} ${t.fields.map((f) => `\`${f.name}\`${f.optional ? '?' : ''}: ${JSON.stringify(f.type).replaceAll('"', '')}`).join(', ')}.`)
   }
   const s = profile.conformanceScenario
-  out.push('', '## Conformance scenario', '', `\`${s.id}\`: ${s.doc} ${s.behavior}`, '')
-  out.push('| Semantic ID | Role | Label (en) | Traits |', '|---|---|---|---|')
-  for (const c of s.controls) out.push(`| \`${c.semanticId}\` | ${c.role} | ${c.labels.en} | ${c.traits.join(', ')} |`)
+  out.push('', '## Conformance scenario', '', `\`${s.id}\`: ${s.doc}`, '', s.behavior, '')
+  out.push('| Semantic ID | Role | Label (en) | Traits | Container |', '|---|---|---|---|---|')
+  for (const c of s.controls) out.push(`| \`${c.semanticId}\` | ${c.role} | ${c.labels.en} | ${c.traits.join(', ')} | ${c.container ? `\`${c.container}\`` : ''} |`)
   return out.join('\n') + '\n'
 }
 

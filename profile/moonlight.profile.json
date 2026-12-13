@@ -1,6 +1,6 @@
 {
   "profile": "moonlight",
-  "version": "1.0",
+  "version": "1.1",
   "vendorPrefix": "moonlight",
   "specs": {
     "classic": "https://www.w3.org/TR/webdriver2/",
@@ -18,7 +18,7 @@
     { "name": "moonlight:scenario", "type": "string", "optional": true, "spec": "classic#dfn-extension-capability", "doc": "Scenario to select when the session starts." },
     { "name": "moonlight:provider", "type": "string", "spec": "classic#dfn-extension-capability", "doc": "Provider identity, answered by the provider." }
   ],
-  "features": ["discovery", "inspection", "frames", "reload", "actions", "screenshots"],
+  "features": ["discovery", "inspection", "frames", "reload", "actions", "screenshots", "scrolling"],
   "locatorStrategies": [
     { "name": "moonlight:semantic-id", "doc": "Exact semantic ID. Find Element fails with invalid selector, data.reason ambiguous-target, when more than one control carries it; Find Elements returns them all." }
   ],
@@ -75,7 +75,7 @@
     { "command": "Add Cookie", "method": "POST", "path": "/session/{sessionId}/cookie", "spec": "classic#add-cookie", "support": "unsupported" },
     { "command": "Delete Cookie", "method": "DELETE", "path": "/session/{sessionId}/cookie/{name}", "spec": "classic#delete-cookie", "support": "unsupported" },
     { "command": "Delete All Cookies", "method": "DELETE", "path": "/session/{sessionId}/cookie", "spec": "classic#delete-all-cookies", "support": "unsupported" },
-    { "command": "Perform Actions", "method": "POST", "path": "/session/{sessionId}/actions", "spec": "classic#perform-actions", "support": "supported", "note": "Pointer and key sources; a pointer press hit-tests to a control and records its semantic ID." },
+    { "command": "Perform Actions", "method": "POST", "path": "/session/{sessionId}/actions", "spec": "classic#perform-actions", "support": "supported", "note": "Pointer, key and wheel sources. A pointer press hit-tests to a control and records its semantic ID. A wheel scroll scrolls the scroll container under its point, or under its origin element, and records the container's semantic ID: no control there is no such element (missing-target), no scroll container there is element not interactable (not-scrollable)." },
     { "command": "Release Actions", "method": "DELETE", "path": "/session/{sessionId}/actions", "spec": "classic#release-actions", "support": "supported" },
     { "command": "Dismiss Alert", "method": "POST", "path": "/session/{sessionId}/alert/dismiss", "spec": "classic#dismiss-alert", "support": "unsupported" },
     { "command": "Accept Alert", "method": "POST", "path": "/session/{sessionId}/alert/accept", "spec": "classic#accept-alert", "support": "unsupported" },
@@ -114,7 +114,7 @@
     { "code": "invalid session id", "status": 404, "spec": "classic#dfn-invalid-session-id", "use": "The session was deleted or never existed." },
     { "code": "no such element", "status": 404, "spec": "classic#dfn-no-such-element", "use": "No control carries the semantic ID (missing-target), or the handle belongs to another session (foreign-handle)." },
     { "code": "stale element reference", "status": 404, "spec": "classic#dfn-stale-element-reference", "use": "The handle is from an earlier generation of this session (stale-generation)." },
-    { "code": "element not interactable", "status": 400, "spec": "classic#dfn-element-not-interactable", "use": "The control is disabled or does not take the input." },
+    { "code": "element not interactable", "status": 400, "spec": "classic#dfn-element-not-interactable", "use": "The control is disabled or does not take the input, or a wheel scroll lands outside every scroll container (not-scrollable)." },
     { "code": "session not created", "status": 500, "spec": "classic#dfn-session-not-created", "use": "Version skew or an unknown scenario at New Session." },
     { "code": "unknown command", "status": 404, "spec": "classic#dfn-unknown-command", "use": "No such endpoint or BiDi method." },
     { "code": "unsupported operation", "status": 500, "spec": "classic#dfn-unsupported-operation", "use": "A WebDriver command outside the profile (data.reason unsupported-feature)." },
@@ -122,8 +122,8 @@
   ],
   "types": {
     "Appearance": { "enum": ["light", "dark"], "doc": "Color appearance of a variant." },
-    "ActionKind": { "enum": ["click", "clear", "type", "key", "press"], "doc": "Kind of input that ran." },
-    "Reason": { "enum": ["ambiguous-target", "missing-target", "foreign-handle", "stale-generation", "unsupported-feature", "version-skew", "unknown-scenario"], "doc": "Why a command failed, in an error's data." },
+    "ActionKind": { "enum": ["click", "clear", "type", "key", "press", "scroll"], "doc": "Kind of input that ran." },
+    "Reason": { "enum": ["ambiguous-target", "missing-target", "foreign-handle", "stale-generation", "unsupported-feature", "version-skew", "unknown-scenario", "not-scrollable"], "doc": "Why a command failed, in an error's data." },
     "Variant": { "doc": "Environment of a rendering.", "fields": [
       { "name": "locale", "type": "string" },
       { "name": "width", "type": "int" },
@@ -162,7 +162,7 @@
       { "name": "semanticId", "type": "string" },
       { "name": "role", "type": "string" },
       { "name": "label", "type": "string" },
-      { "name": "traits", "type": ["string"], "doc": "Open set: button, textField, secure, selected, disabled, focused, header, row." },
+      { "name": "traits", "type": ["string"], "doc": "Open set: button, textField, secure, selected, disabled, focused, header, row, scrollable." },
       { "name": "rect", "type": "Rect" },
       { "name": "value", "type": "string", "optional": true, "doc": "Absent for a sensitive control." }
     ] },
@@ -178,6 +178,8 @@
       { "name": "kind", "type": "ActionKind" },
       { "name": "semanticId", "type": "string", "optional": true },
       { "name": "text", "type": "string", "optional": true, "doc": "Absent when the target is sensitive." },
+      { "name": "deltaX", "type": "int", "optional": true, "doc": "Horizontal scroll asked for, in scene points; present for scroll." },
+      { "name": "deltaY", "type": "int", "optional": true, "doc": "Vertical scroll asked for, in scene points; present for scroll." },
       { "name": "redacted", "type": "bool" }
     ] },
     "Outcome": { "doc": "What the action changed, observably.", "fields": [
@@ -225,9 +227,15 @@
       { "semanticId": "row:42", "role": "row", "labels": { "en": "Invoice 42", "zh-Hans": "发票 42" }, "traits": ["row"], "rect": { "x": 0, "y": 380, "width": 390, "height": 56 } },
       { "semanticId": "row:7", "role": "row", "labels": { "en": "Invoice 7", "zh-Hans": "发票 7" }, "traits": ["row"], "rect": { "x": 0, "y": 436, "width": 390, "height": 56 } },
       { "semanticId": "twin", "role": "button", "labels": { "en": "Delete", "zh-Hans": "删除" }, "traits": ["button"], "rect": { "x": 16, "y": 500, "width": 170, "height": 44 } },
-      { "semanticId": "twin", "role": "button", "labels": { "en": "Delete", "zh-Hans": "删除" }, "traits": ["button"], "rect": { "x": 204, "y": 500, "width": 170, "height": 44 } }
+      { "semanticId": "twin", "role": "button", "labels": { "en": "Delete", "zh-Hans": "删除" }, "traits": ["button"], "rect": { "x": 204, "y": 500, "width": 170, "height": 44 } },
+      { "semanticId": "feed", "role": "list", "labels": { "en": "Messages", "zh-Hans": "消息" }, "traits": ["scrollable"], "rect": { "x": 0, "y": 560, "width": 390, "height": 168 } },
+      { "semanticId": "message:1", "role": "row", "labels": { "en": "Message 1", "zh-Hans": "消息 1" }, "traits": ["row"], "container": "feed", "rect": { "x": 0, "y": 560, "width": 390, "height": 56 } },
+      { "semanticId": "message:2", "role": "row", "labels": { "en": "Message 2", "zh-Hans": "消息 2" }, "traits": ["row"], "container": "feed", "rect": { "x": 0, "y": 616, "width": 390, "height": 56 } },
+      { "semanticId": "message:3", "role": "row", "labels": { "en": "Message 3", "zh-Hans": "消息 3" }, "traits": ["row"], "container": "feed", "rect": { "x": 0, "y": 672, "width": 390, "height": 56 } },
+      { "semanticId": "message:4", "role": "row", "labels": { "en": "Message 4", "zh-Hans": "消息 4" }, "traits": ["row"], "container": "feed", "rect": { "x": 0, "y": 728, "width": 390, "height": 56 } },
+      { "semanticId": "message:5", "role": "row", "labels": { "en": "Message 5", "zh-Hans": "消息 5" }, "traits": ["row"], "container": "feed", "rect": { "x": 0, "y": 784, "width": 390, "height": 56 } }
     ],
-    "behavior": "Clicking submit sets status to Signed in as <name> (en) and marks submit selected. The two twin controls deliberately share a semantic ID. Rows are ordered by recency, so their order is not their identity."
+    "behavior": "Clicking submit sets status to Signed in as <name> (en) and marks submit selected. The two twin controls deliberately share a semantic ID. Rows are ordered by recency, so their order is not their identity. feed is a scroll container: a control naming it as container has its rect at offset 0, moves with the offset, and is in Inspect, Find and hit testing only while it overlaps feed. A wheel scroll over feed moves the offset by its deltas, held to the messages, so scrolling down 112 points brings message:4 and message:5 into view."
   },
   "vectors": [
     { "name": "variant", "type": "Variant", "json": { "locale": "en", "width": 390, "height": 844, "appearance": "light" } },
@@ -243,6 +251,8 @@
     { "name": "reload event", "type": "ReloadEvent", "json": { "state": { "provider": "p", "session": "s1", "scenario": "moonlight.conformance", "variant": { "locale": "en", "width": 390, "height": 844, "appearance": "light" }, "generation": 3, "revision": 9, "frame": 9 }, "previousGeneration": 2 } },
     { "name": "redacted action", "type": "ActionRecord", "json": { "state": { "provider": "p", "session": "s1", "scenario": "moonlight.conformance", "variant": { "locale": "en", "width": 390, "height": 844, "appearance": "light" }, "generation": 1, "revision": 2, "frame": 2 }, "action": { "kind": "type", "semanticId": "secret", "redacted": true }, "outcome": { "changed": ["secret"], "focus": "secret" } } },
     { "name": "click action", "type": "ActionRecord", "json": { "state": { "provider": "p", "session": "s1", "scenario": "moonlight.conformance", "variant": { "locale": "en", "width": 390, "height": 844, "appearance": "light" }, "generation": 1, "revision": 3, "frame": 3 }, "action": { "kind": "click", "semanticId": "submit", "redacted": false }, "outcome": { "changed": ["status", "submit"] } } },
+    { "name": "scroll action", "type": "ActionRecord", "json": { "state": { "provider": "p", "session": "s1", "scenario": "moonlight.conformance", "variant": { "locale": "en", "width": 390, "height": 844, "appearance": "light" }, "generation": 1, "revision": 4, "frame": 4 }, "action": { "kind": "scroll", "semanticId": "feed", "deltaX": 0, "deltaY": 112, "redacted": false }, "outcome": { "changed": ["feed"] } } },
+    { "name": "not scrollable error", "type": "ErrorValue", "json": { "error": "element not interactable", "message": "no scroll container at 195,242", "stacktrace": "", "data": { "reason": "not-scrollable" } } },
     { "name": "action rejects unknown kind", "type": "Action", "reject": true, "json": { "kind": "teleport", "redacted": false } },
     { "name": "ambiguous target error", "type": "ErrorValue", "json": { "error": "invalid selector", "message": "2 controls carry semantic ID twin", "stacktrace": "", "data": { "reason": "ambiguous-target", "matches": 2 } } },
     { "name": "version skew error", "type": "ErrorValue", "json": { "error": "session not created", "message": "profile 2 is not served", "stacktrace": "", "data": { "reason": "version-skew", "supported": ["1.0"] } } },

@@ -158,6 +158,48 @@ export const cases = [
     assert.equal(await b.isElementSelected(ref(await find(b, 'row:7'))), true)
   }],
 
+  ['scrolls a container with a wheel and brings off-screen rows into inspection', async (ctx) => {
+    const b = await open(ctx)
+    await b.sessionSubscribe({ events: ['moonlight:scene'] })
+    const feed = scenario.controls.find((c) => c.semanticId === 'feed').rect
+    const content = scenario.controls.filter((c) => c.container === 'feed').map((c) => c.rect)
+    const end = Math.max(...content.map((r) => r.y + r.height)) - (feed.y + feed.height)
+    const shown = (controls) => controls.filter((c) => c.semanticId.startsWith('message:')).map((c) => c.semanticId)
+    const wheel = (scroll) => [{ type: 'wheel', id: 'wheel', actions: [{ type: 'scroll', duration: 0, ...scroll }] }]
+
+    const before = await b.moonlightInspect()
+    const shotBefore = await b.takeScreenshot()
+    assert.deepEqual(shown(before.controls), ['message:1', 'message:2', 'message:3'])
+    assert.deepEqual(await b.findElements(SEMANTIC, 'message:5'), [])
+
+    await b.performActions(wheel({ x: feed.x + 20, y: feed.y + 20, deltaX: 0, deltaY: end }))
+    await b.releaseActions()
+    const after = await b.moonlightInspect()
+    assert.ok(after.state.frame > before.state.frame, 'scrolling makes a new frame')
+    assert.notEqual(await b.takeScreenshot(), shotBefore)
+    assert.deepEqual(shown(after.controls), ['message:3', 'message:4', 'message:5'])
+    const last = scenario.controls.find((c) => c.semanticId === 'message:5').rect
+    assert.deepEqual(after.controls.find((c) => c.semanticId === 'message:5').rect, { ...last, y: last.y - end })
+    await until('the scroll action', () => b.events.some((e) => e.method === 'moonlight:scene.action'))
+    const record = b.events.find((e) => e.method === 'moonlight:scene.action').params
+    assert.deepEqual(record.action, { kind: 'scroll', semanticId: 'feed', deltaX: 0, deltaY: end, redacted: false })
+    assert.deepEqual(record.outcome.changed, ['feed'])
+    const message5 = ref(await find(b, 'message:5'))
+    await b.elementClick(message5)
+    assert.equal(await b.isElementSelected(message5), true)
+
+    await b.performActions(wheel({ origin: await find(b, 'feed'), x: 0, y: 0, deltaX: 0, deltaY: -10 * end }))
+    assert.deepEqual(shown((await b.moonlightInspect()).controls), ['message:1', 'message:2', 'message:3'])
+
+    const submit = scenario.controls.find((c) => c.semanticId === 'submit').rect
+    const outside = await wire(ctx, 'POST', `/session/${b.sessionId}/actions`, { actions: wheel({ x: submit.x + 10, y: submit.y + 10, deltaX: 0, deltaY: 50 }) })
+    assert.deepEqual([outside.status, outside.value.error, outside.value.data.reason], [400, 'element not interactable', 'not-scrollable'])
+    const nothing = await wire(ctx, 'POST', `/session/${b.sessionId}/actions`, { actions: wheel({ x: 5, y: 5, deltaX: 0, deltaY: 50 }) })
+    assert.deepEqual([nothing.status, nothing.value.error, nothing.value.data.reason], [404, 'no such element', 'missing-target'])
+    const malformed = await wire(ctx, 'POST', `/session/${b.sessionId}/actions`, { actions: wheel({ x: feed.x + 20, y: feed.y + 20, deltaX: 0, deltaY: 0.5 }) })
+    assert.deepEqual([malformed.status, malformed.value.error], [400, 'invalid argument'])
+  }],
+
   ['takes screenshots of the scene and of one control', async (ctx) => {
     const b = await open(ctx)
     const png = Buffer.from(await b.takeScreenshot(), 'base64')

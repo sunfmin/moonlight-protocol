@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Moonlight's live review page could only pan the frame, so rows below the fold of an app's list stayed out of reach.",
+  "source": "docs/adr/0005-scrolling.md:3",
+  "why": "history of why the decision was made, not a behaviour the profile promises"
+}

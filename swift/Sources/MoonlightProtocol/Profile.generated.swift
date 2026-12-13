@@ -4,7 +4,7 @@ import Foundation
 
 /// Names and versions of the Moonlight WebDriver profile.
 public enum MoonlightProfile {
-  public static let version = "1.0"
+  public static let version = "1.1"
   public static let vendorPrefix = "moonlight"
   public static let semanticIdStrategy = "moonlight:semantic-id"
   /// Profile version asked for (MAJOR or MAJOR.MINOR); answered with the version in force.
@@ -15,7 +15,7 @@ public enum MoonlightProfile {
   public static let capabilityScenario = "moonlight:scenario"
   /// Provider identity, answered by the provider.
   public static let capabilityProvider = "moonlight:provider"
-  public static let features: [String] = ["discovery", "inspection", "frames", "reload", "actions", "screenshots"]
+  public static let features: [String] = ["discovery", "inspection", "frames", "reload", "actions", "screenshots", "scrolling"]
   /// A new frame is available. Frame numbers rise by one per frame of the session; a gap means events were missed.
   public static let eventFrame = "moonlight:scene.frame"
   /// The scene was rebuilt; handles of earlier generations are stale.
@@ -37,6 +37,7 @@ public enum ActionKind: String, Codable, Sendable, CaseIterable {
   case type = "type"
   case key = "key"
   case press = "press"
+  case scroll = "scroll"
 }
 
 /// Why a command failed, in an error's data.
@@ -48,6 +49,7 @@ public enum Reason: String, Codable, Sendable, CaseIterable {
   case unsupportedFeature = "unsupported-feature"
   case versionSkew = "version-skew"
   case unknownScenario = "unknown-scenario"
+  case notScrollable = "not-scrollable"
 }
 
 /// Error codes this profile answers, as WebDriver defines them.
@@ -238,7 +240,7 @@ public struct Control: Codable, Equatable, Sendable {
   public var semanticId: String
   public var role: String
   public var label: String
-  /// Open set: button, textField, secure, selected, disabled, focused, header, row.
+  /// Open set: button, textField, secure, selected, disabled, focused, header, row, scrollable.
   public var traits: [String]
   public var rect: Rect
   /// Absent for a sensitive control.
@@ -303,12 +305,18 @@ public struct Action: Codable, Equatable, Sendable {
   public var semanticId: String?
   /// Absent when the target is sensitive.
   public var text: String?
+  /// Horizontal scroll asked for, in scene points; present for scroll.
+  public var deltaX: Int?
+  /// Vertical scroll asked for, in scene points; present for scroll.
+  public var deltaY: Int?
   public var redacted: Bool
 
-  public init(kind: ActionKind, semanticId: String? = nil, text: String? = nil, redacted: Bool) {
+  public init(kind: ActionKind, semanticId: String? = nil, text: String? = nil, deltaX: Int? = nil, deltaY: Int? = nil, redacted: Bool) {
     self.kind = kind
     self.semanticId = semanticId
     self.text = text
+    self.deltaX = deltaX
+    self.deltaY = deltaY
     self.redacted = redacted
   }
 
@@ -316,6 +324,8 @@ public struct Action: Codable, Equatable, Sendable {
     case kind = "kind"
     case semanticId = "semanticId"
     case text = "text"
+    case deltaX = "deltaX"
+    case deltaY = "deltaY"
     case redacted = "redacted"
   }
 }

@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "A control inside a scroll container is in the scene only while it overlaps the container's rect: Inspect, Find and hit testing see what a person sees, and the rect moves with the offset.",
+  "source": "docs/adr/0005-scrolling.md:9"
+}
