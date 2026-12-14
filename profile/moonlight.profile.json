@@ -1,6 +1,6 @@
 {
   "profile": "moonlight",
-  "version": "1.3",
+  "version": "1.4",
   "vendorPrefix": "moonlight",
   "specs": {
     "classic": "https://www.w3.org/TR/webdriver2/",
@@ -18,7 +18,8 @@
     { "name": "moonlight:scenario", "type": "string", "optional": true, "spec": "classic#dfn-extension-capability", "doc": "Scenario to select when the session starts." },
     { "name": "moonlight:provider", "type": "string", "spec": "classic#dfn-extension-capability", "doc": "Provider identity, answered by the provider." },
     { "name": "moonlight:target", "type": "Target", "optional": true, "feature": "binding", "spec": "classic#dfn-extension-capability", "doc": "Platform and device family to bind the session to, answered as bound. Only a runtime that satisfies it serves the session; without one New Session fails (target-unavailable). It never changes during the session." },
-    { "name": "moonlight:runtime", "type": "Runtime", "feature": "binding", "spec": "classic#dfn-extension-capability", "doc": "The runtime the session renders on, answered by the provider. It never changes during the session." }
+    { "name": "moonlight:runtime", "type": "Runtime", "feature": "binding", "spec": "classic#dfn-extension-capability", "doc": "The runtime the session renders on, answered by the provider. It never changes during the session." },
+    { "name": "moonlight:app", "type": "App", "spec": "classic#dfn-extension-capability", "doc": "The app the session shows, answered by the provider: its project and its source repository, from which a client files and delivers what it makes of the session. It never changes during the session. Absent before 1.4; a 1.4 provider always answers it." }
   ],
   "features": ["discovery", "inspection", "frames", "reload", "actions", "screenshots", "scrolling", "binding"],
   "locatorStrategies": [
@@ -168,6 +169,11 @@
       { "name": "environment", "type": "Environment" },
       { "name": "osVersion", "type": "string" }
     ] },
+    "App": { "doc": "The app a session shows, named by its project and its source repository, never by where a client delivers its work.", "fields": [
+      { "name": "project", "type": "string", "doc": "The project the app's screenshots are ingested under, such as TodoTide; never empty." },
+      { "name": "origin", "type": "string", "doc": "The Git origin URL of the app's source repository; never empty." },
+      { "name": "root", "type": "string", "doc": "The local root path of that repository on the provider's machine; empty when the provider knows none." }
+    ] },
     "Observation": { "doc": "The facts of one rendering, bound to its frame.", "fields": [
       { "name": "target", "type": "Target", "optional": true, "doc": "The session's target; absent in a session started without one." },
       { "name": "runtime", "type": "Runtime" },
@@ -297,6 +303,9 @@
     { "name": "ambiguous target error", "type": "ErrorValue", "json": { "error": "invalid selector", "message": "2 controls carry semantic ID twin", "stacktrace": "", "data": { "reason": "ambiguous-target", "matches": 2 } } },
     { "name": "version skew error", "type": "ErrorValue", "json": { "error": "session not created", "message": "profile 2 is not served", "stacktrace": "", "data": { "reason": "version-skew", "supported": ["1.0"] } } },
     { "name": "error rejects unknown reason", "type": "ErrorData", "reject": true, "json": { "reason": "cosmic-ray" } },
+    { "name": "app", "type": "App", "json": { "project": "TodoTide", "origin": "https://github.com/sunfmin/todotide.git", "root": "/Users/dev/todotide" } },
+    { "name": "app without a local root", "type": "App", "json": { "project": "TodoTide", "origin": "git@github.com:sunfmin/todotide.git", "root": "" } },
+    { "name": "app rejects missing origin", "type": "App", "reject": true, "json": { "project": "TodoTide", "root": "" } },
     { "name": "provider status", "type": "ProviderStatus", "json": { "ready": true, "message": "ready", "moonlight:provider": "moonlight-reference/1.0", "moonlight:profiles": ["1.0"] } },
     { "name": "status rejects string ready", "type": "ProviderStatus", "reject": true, "json": { "ready": "yes", "message": "", "moonlight:provider": "p", "moonlight:profiles": [] } },
     { "name": "bound scene state", "type": "SceneState", "json": {"provider": "p", "session": "s1", "scenario": "moonlight.conformance", "variant": {"locale": "en", "width": 390, "height": 844, "appearance": "light"}, "generation": 1, "revision": 1, "frame": 1, "observation": {"target": {"platform": "ios", "deviceFamily": "iphone"}, "runtime": {"platform": "ios", "deviceFamily": "iphone", "environment": "device", "osVersion": "26.2"}, "textCategory": "large", "bounds": {"x": 0, "y": 0, "width": 390, "height": 844}, "scale": 3, "limitations": []}} },

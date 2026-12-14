@@ -2,7 +2,7 @@
 
 ///|
 /// Version of the profile these bindings implement.
-pub let profile_version : String = "1.3"
+pub let profile_version : String = "1.4"
 
 ///|
 /// Prefix of every extension capability, command, event and locator strategy.
@@ -35,6 +35,10 @@ pub let capability_target : String = "moonlight:target"
 ///|
 /// The runtime the session renders on, answered by the provider. It never changes during the session.
 pub let capability_runtime : String = "moonlight:runtime"
+
+///|
+/// The app the session shows, answered by the provider: its project and its source repository, from which a client files and delivers what it makes of the session. It never changes during the session. Absent before 1.4; a 1.4 provider always answers it.
+pub let capability_app : String = "moonlight:app"
 
 ///|
 /// Optional features a provider may support, as moonlight:features lists them.
@@ -600,6 +604,34 @@ pub impl @json.FromJson for Runtime with fn from_json(json, path) {
     device_family: required(o, "deviceFamily", path),
     environment: required(o, "environment", path),
     os_version: required(o, "osVersion", path),
+  }
+}
+
+///|
+/// The app a session shows, named by its project and its source repository, never by where a client delivers its work.
+#derive(Eq, Debug)
+pub(all) struct App {
+  project : String
+  origin : String
+  root : String
+}
+
+///|
+pub impl ToJson for App with fn to_json(self) {
+  let o : Map[String, Json] = Map([])
+  o["project"] = @json.to_json(self.project)
+  o["origin"] = @json.to_json(self.origin)
+  o["root"] = @json.to_json(self.root)
+  Json::object(o)
+}
+
+///|
+pub impl @json.FromJson for App with fn from_json(json, path) {
+  guard json is Object(o) else { raise path.error("expected a App object") }
+  App::{
+    project: required(o, "project", path),
+    origin: required(o, "origin", path),
+    root: required(o, "root", path),
   }
 }
 

@@ -2,7 +2,7 @@
 
 An open WebDriver profile for independent tools that render, review and replay application scenes. A client can address one application scene on another machine without taking over that machine's desktop.
 
-[Transport and compatibility](docs/adr/0001-webdriver-profile.md) · [Session isolation and evidence](docs/adr/0002-scene-boundary.md) · [Wire mapping](docs/adr/0003-wire-mapping.md) · [Source and conformance](docs/adr/0004-one-source-and-conformance.md) · [Scrolling](docs/adr/0005-scrolling.md) · [Target and runtime](docs/adr/0006-target-and-runtime.md) · [Compatibility opt-in](docs/adr/0007-compatibility-opt-in.md) · [Vocabulary](GLOSSARY.md) · [Support matrix](profile/SUPPORT.md)
+[Transport and compatibility](docs/adr/0001-webdriver-profile.md) · [Session isolation and evidence](docs/adr/0002-scene-boundary.md) · [Wire mapping](docs/adr/0003-wire-mapping.md) · [Source and conformance](docs/adr/0004-one-source-and-conformance.md) · [Scrolling](docs/adr/0005-scrolling.md) · [Target and runtime](docs/adr/0006-target-and-runtime.md) · [Compatibility opt-in](docs/adr/0007-compatibility-opt-in.md) · [App project and source](docs/adr/0008-app-project-and-source.md) · [Vocabulary](GLOSSARY.md) · [Support matrix](profile/SUPPORT.md)
 
 ## What is where
 

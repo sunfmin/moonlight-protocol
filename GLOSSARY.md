@@ -2,6 +2,7 @@
 
 - A **provider** hosts application views and advertises the capabilities it supports.
 - A **scene** is the interactive view hierarchy reachable inside one application window.
+- An **app** is what a session shows, named by its **project**, the name its screenshots are ingested under, and its **source**, the Git origin URL and local root of its repository.
 - A **session** is one client's isolated instance of a scene and its input, focus, navigation and transient state.
 - A **scenario** is a named, reproducible starting point and expected behavior supplied by the application.
 - A **variant** selects the environment of a rendering, including locale, size and appearance.

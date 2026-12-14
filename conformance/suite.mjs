@@ -150,6 +150,17 @@ export const cases = [
     }
   }],
 
+  ['names the app a session shows by its project and source repository', async (ctx) => {
+    const b = await open(ctx)
+    const app = b.capabilities['moonlight:app']
+    assert.ok(app, `a ${profile.version} session answers moonlight:app`)
+    const fields = profile.types.App.fields.map((f) => f.name)
+    assert.deepEqual(Object.keys(app).sort(), [...fields].sort(), 'the app names its project and source, nothing a client delivers to')
+    for (const f of fields) assert.equal(typeof app[f], 'string', `moonlight:app.${f} is a string`)
+    assert.notEqual(app.project, '', 'the project is never empty')
+    assert.notEqual(app.origin, '', 'the origin is never empty')
+  }],
+
   ['ignores unknown optional features and answers what it supports', async (ctx) => {
     const b = await open(ctx, { 'moonlight:features': ['frames', 'teleport'], 'moonlight:teleport': true })
     const features = b.capabilities['moonlight:features']
@@ -474,6 +485,7 @@ export const cases = [
     const b = await open(at, { 'moonlight:profile': '1', 'moonlight:target': IOS })
     assert.equal(b.capabilities['moonlight:profile'], '1.1')
     assert.equal(b.capabilities['moonlight:runtime'], undefined, 'an older provider ignores the target')
+    assert.equal(b.capabilities['moonlight:app'], undefined, 'an older provider names no app')
     await b.elementClick(ref(await find(b, 'row:42')))
     const state = await b.moonlightGetState()
     assert.equal(state.observation, undefined)

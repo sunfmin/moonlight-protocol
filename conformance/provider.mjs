@@ -26,6 +26,9 @@ export const MAC_ONLY_HOSTS = [
   { runtime: runtime('ios', 'mac', 'compatibility'), scale: 3, textCategory: 'large', limitations: ['glass', 'no-safe-area', 'no-software-keyboard', 'fixed-text-size', 'ipad-idiom'] },
   { runtime: runtime('ios', 'iphone', 'simulator'), scale: 3, textCategory: 'large', limitations: [] },
 ]
+// The app the reference provider shows: this repository, whose conformance scenario it
+// renders. It runs from wherever npm put it, not a checkout, so it knows no local root.
+export const REFERENCE_APP = { project: 'MoonlightConformance', origin: 'https://github.com/sunfmin/moonlight-protocol.git', root: '' }
 const scenario = profile.conformanceScenario
 const errorStatus = Object.fromEntries(profile.errors.map((e) => [e.code, e.status]))
 const eventNames = new Set(profile.bidi.events.map((e) => e.name))
@@ -325,7 +328,7 @@ export async function startReferenceProvider({ port = 0, trace = [], hosts = REF
         sessionId: id,
         capabilities: {
           browserName: 'moonlight', 'moonlight:profile': version, 'moonlight:features': features, 'moonlight:provider': PROVIDER,
-          ...(host ? { 'moonlight:runtime': host.runtime } : {}), ...(target ? { 'moonlight:target': target } : {}),
+          ...(legacy ? {} : { 'moonlight:app': REFERENCE_APP }), ...(host ? { 'moonlight:runtime': host.runtime } : {}), ...(target ? { 'moonlight:target': target } : {}),
           ...(caps.webSocketUrl === true ? { webSocketUrl: `ws://127.0.0.1:${server.address().port}/session/${id}` } : {}),
         },
       }

@@ -244,6 +244,43 @@ test "vector: error rejects unknown reason" {
 }
 
 ///|
+test "vector: app" {
+  let input = @json.parse(
+    "{\"project\":\"TodoTide\",\"origin\":\"https://github.com/sunfmin/todotide.git\",\"root\":\"/Users/dev/todotide\"}",
+  )
+  let decoded : @moonlight_protocol.App = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"project\":\"TodoTide\",\"origin\":\"https://github.com/sunfmin/todotide.git\",\"root\":\"/Users/dev/todotide\"}",
+    ),
+  )
+}
+
+///|
+test "vector: app without a local root" {
+  let input = @json.parse(
+    "{\"project\":\"TodoTide\",\"origin\":\"git@github.com:sunfmin/todotide.git\",\"root\":\"\"}",
+  )
+  let decoded : @moonlight_protocol.App = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"project\":\"TodoTide\",\"origin\":\"git@github.com:sunfmin/todotide.git\",\"root\":\"\"}",
+    ),
+  )
+}
+
+///|
+test "vector: app rejects missing origin" {
+  let input = @json.parse("{\"project\":\"TodoTide\",\"root\":\"\"}")
+  let decoded : @moonlight_protocol.App? = Some(@json.from_json(input)) catch {
+    _ => None
+  }
+  assert_true(decoded is None)
+}
+
+///|
 test "vector: provider status" {
   let input = @json.parse(
     "{\"ready\":true,\"message\":\"ready\",\"moonlight:provider\":\"moonlight-reference/1.0\",\"moonlight:profiles\":[\"1.0\"]}",
