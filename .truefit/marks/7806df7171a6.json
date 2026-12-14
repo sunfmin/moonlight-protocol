@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "Profile 1.4 adds the capability, and a 1.4 provider always answers it; a provider older than 1.4 never does.",
+  "source": "docs/adr/0008-app-project-and-source.md:11"
+}

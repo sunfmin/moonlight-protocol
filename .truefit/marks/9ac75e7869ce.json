@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "A provider answers `moonlight:app` in every session's capabilities: the app's `project`, the name its screenshots are ingested under, such as TodoTide; its source repository's Git `origin` URL; and that repository's local `root` path.",
+  "source": "docs/adr/0008-app-project-and-source.md:9"
+}

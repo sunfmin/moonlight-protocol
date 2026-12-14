@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub let capability_app : String
+
 pub let capability_features : String
 
 pub let capability_profile : String
@@ -70,6 +72,15 @@ pub(all) struct ActionRecord {
 }
 pub impl @json.FromJson for ActionRecord
 pub impl @json.ToJson for ActionRecord
+
+#derive(Eq, @debug.Debug)
+pub(all) struct App {
+  project : String
+  origin : String
+  root : String
+}
+pub impl @json.FromJson for App
+pub impl @json.ToJson for App
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Appearance {

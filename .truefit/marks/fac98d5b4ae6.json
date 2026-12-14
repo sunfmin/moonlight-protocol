@@ -1,0 +1,5 @@
+{
+  "mark": "not",
+  "sentence": "The app never changes during the session.",
+  "source": "docs/adr/0008-app-project-and-source.md:9"
+}

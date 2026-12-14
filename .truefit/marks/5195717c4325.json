@@ -1,0 +1,5 @@
+{
+  "mark": "not",
+  "sentence": "Felix decided that the profile carries the app's project and source repository, not a Factorium checkout name: Moonlight already finds and registers the checkout from the source, the checkout's name lives only in Factorium, and the profile stays free of Factorium.",
+  "source": "docs/adr/0008-app-project-and-source.md:5"
+}

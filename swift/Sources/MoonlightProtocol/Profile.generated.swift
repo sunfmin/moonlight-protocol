@@ -4,7 +4,7 @@ import Foundation
 
 /// Names and versions of the Moonlight WebDriver profile.
 public enum MoonlightProfile {
-  public static let version = "1.3"
+  public static let version = "1.4"
   public static let vendorPrefix = "moonlight"
   public static let semanticIdStrategy = "moonlight:semantic-id"
   /// Profile version asked for (MAJOR or MAJOR.MINOR); answered with the version in force.
@@ -19,6 +19,8 @@ public enum MoonlightProfile {
   public static let capabilityTarget = "moonlight:target"
   /// The runtime the session renders on, answered by the provider. It never changes during the session.
   public static let capabilityRuntime = "moonlight:runtime"
+  /// The app the session shows, answered by the provider: its project and its source repository, from which a client files and delivers what it makes of the session. It never changes during the session. Absent before 1.4; a 1.4 provider always answers it.
+  public static let capabilityApp = "moonlight:app"
   public static let features: [String] = ["discovery", "inspection", "frames", "reload", "actions", "screenshots", "scrolling", "binding"]
   /// A new frame is available. Frame numbers rise by one per frame of the session; a gap means events were missed.
   public static let eventFrame = "moonlight:scene.frame"
@@ -280,6 +282,28 @@ public struct Runtime: Codable, Equatable, Sendable {
     case deviceFamily = "deviceFamily"
     case environment = "environment"
     case osVersion = "osVersion"
+  }
+}
+
+/// The app a session shows, named by its project and its source repository, never by where a client delivers its work.
+public struct App: Codable, Equatable, Sendable {
+  /// The project the app's screenshots are ingested under, such as TodoTide; never empty.
+  public var project: String
+  /// The Git origin URL of the app's source repository; never empty.
+  public var origin: String
+  /// The local root path of that repository on the provider's machine; empty when the provider knows none.
+  public var root: String
+
+  public init(project: String, origin: String, root: String) {
+    self.project = project
+    self.origin = origin
+    self.root = root
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case project = "project"
+    case origin = "origin"
+    case root = "root"
   }
 }
 

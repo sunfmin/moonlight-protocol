@@ -85,3 +85,27 @@ name = "verify-names-the-environment"
 says = "Verification answers a satisfied capture with its runtime's environment, device or compatibility, so compatibility evidence is never shown as device."
 source = "docs/adr/0007-compatibility-opt-in.md:11"
 check = ["test serves an iOS target from a Mac's compatibility mode only where the client accepts it, and names it so, judges captures as the profile's shared verifications say"]
+
+[[promise]]
+name = "a-session-names-its-app"
+says = "A provider answers `moonlight:app` in every session's capabilities: the app's `project`, the name its screenshots are ingested under, such as TodoTide; its source repository's Git `origin` URL; and that repository's local `root` path."
+source = "docs/adr/0008-app-project-and-source.md:9"
+check = ["test names the app a session shows by its project and source repository"]
+
+[[promise]]
+name = "app-project-and-origin-never-empty"
+says = "The project and the origin are never empty."
+source = "docs/adr/0008-app-project-and-source.md:9"
+check = ["test names the app a session shows by its project and source repository"]
+
+[[promise]]
+name = "app-names-no-delivery"
+says = "A provider never names where a client delivers its work, such as a Factorium checkout: the client finds that from the source."
+source = "docs/adr/0008-app-project-and-source.md:9"
+check = ["test names the app a session shows by its project and source repository"]
+
+[[promise]]
+name = "app-from-1-4"
+says = "Profile 1.4 adds the capability, and a 1.4 provider always answers it; a provider older than 1.4 never does."
+source = "docs/adr/0008-app-project-and-source.md:11"
+check = ["test names the app a session shows by its project and source repository, reads an older provider's observations as unknown provenance"]
