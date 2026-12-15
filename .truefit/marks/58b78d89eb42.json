@@ -1,0 +1,5 @@
+{
+  "mark": "not",
+  "sentence": "One shared list would need a lock, and a merge on every start and stop, and a provider that crashed while writing would break it for all.",
+  "source": "docs/adr/0010-provider-registry.md:32"
+}

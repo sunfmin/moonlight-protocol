@@ -2,9 +2,14 @@
 // client; error data, which WebdriverIO does not surface, is read over raw HTTP.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import http from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { remote, attach } from 'webdriverio'
 import { profile, ELEMENT_KEY, addExtensionCommands, satisfies, verify, expected } from './profile.mjs'
 import { MAC_ONLY_HOSTS, LARGEST_TEXT } from './provider.mjs'
+import { fileName, isRegistration, register, registered, registryDirectory, runningProviders, startRegistered } from './registry.mjs'
 
 const SEMANTIC = profile.locatorStrategies[0].name
 const scenario = profile.conformanceScenario
@@ -62,6 +67,19 @@ const skip = (message) => { throw Object.assign(new Error(message), { skip: true
 function reference(ctx, options) {
   if (!ctx.start) skip('needs a second reference provider')
   return ctx.start(options)
+}
+
+// Runs a case with a registry of its own, and start(), which starts the provider's command
+// registered there; ends what it started, whatever the case did.
+async function withRegistry(ctx, run) {
+  if (!ctx.command) skip('needs --start, the command that starts the provider')
+  const stateHome = mkdtempSync(join(tmpdir(), 'moonlight-registry-'))
+  const started = []
+  const start = async () => { const p = await startRegistered(ctx.command, stateHome); started.push(p); return p }
+  try { await run(registryDirectory({ XDG_STATE_HOME: stateHome }), start) } finally {
+    for (const p of started) p.end()
+    rmSync(stateHome, { recursive: true, force: true })
+  }
 }
 
 // A variant as a client on the generated bindings holds it: the profile's fields alone.
@@ -530,6 +548,55 @@ export const cases = [
     const legacy = { state, image: png.toString('base64'), digest: `sha256:${createHash('sha256').update(png).digest('hex')}`, pixelWidth: png.readUInt32BE(16), pixelHeight: png.readUInt32BE(20) }
     assert.deepEqual(verify(IOS, legacy, state), { reason: 'unknown-provenance' })
   }],
+
+  ['registers itself in a file of its own while it runs and removes it when it stops', (ctx) => withRegistry(ctx, async (directory, start) => {
+    const { name, registration, stop } = await start()
+    assert.ok(isRegistration(registration), JSON.stringify(isRegistration.errors))
+    assert.equal(name, fileName(registration))
+    assert.equal(statSync(directory).mode & 0o777, 0o700, 'the registry is its user\'s alone')
+    assert.deepEqual(await runningProviders(directory), [registration], 'a reader finds it running')
+    const { value: status } = await wire({ url: registration.url }, 'GET', '/status')
+    assert.deepEqual(registration.runtimes, status['moonlight:runtimes'] ?? [])
+    const { value: session } = await wire({ url: registration.url }, 'POST', '/session', { capabilities: {} })
+    assert.deepEqual(registration.app, session.capabilities['moonlight:app'])
+    await stop()
+    assert.deepEqual(readdirSync(directory), [], 'it leaves nothing behind')
+  })],
+
+  ['registers two providers apart, and one that stops leaves the other\'s file', (ctx) => withRegistry(ctx, async (directory, start) => {
+    if (!ctx.start) skip('needs a second reference provider')
+    const [a, b] = [await start(), await start()]
+    assert.equal((await runningProviders(directory)).length, 2)
+    await a.stop()
+    assert.deepEqual(await runningProviders(directory), [b.registration])
+  })],
+
+  ['finds only running providers on loopback, and clears the file of one that crashed', (ctx) => withRegistry(ctx, async (directory, start) => {
+    if (!ctx.start) skip('needs a second reference provider')
+    const crashed = await start()
+    process.kill(crashed.registration.pid, 'SIGKILL')
+    await until('the crash', () => { try { process.kill(crashed.registration.pid, 0); return false } catch { return true } })
+    assert.deepEqual(registered(directory), [crashed.name], 'a crash leaves the file')
+    assert.deepEqual([await runningProviders(directory), registered(directory)], [[], []])
+
+    // Beside one that runs: a pid another process has now, whose port nobody listens on,
+    // and a pid that is gone, whose port another provider has now.
+    const { registration } = await start()
+    const own = { ...registration, pid: process.pid }
+    const gone = [{ ...own, url: crashed.registration.url }, { ...registration, pid: crashed.registration.pid }]
+    for (const r of gone) register(r, directory)
+    // A server that only redirects to a provider, and another provider than the file says.
+    const other = http.createServer((_, res) => res.writeHead(302, { location: `${registration.url}/status` }).end()).listen(0, '127.0.0.1')
+    await until('another server', () => other.listening)
+    register({ ...own, url: `http://127.0.0.1:${other.address().port}` }, directory)
+    register({ ...own, provider: 'another/1' }, directory)
+    // Urls off loopback by the letter, though this one reaches the provider; and no JSON.
+    writeFileSync(join(directory, 'elsewhere.json'), JSON.stringify({ ...registration, url: registration.url.replace('127.0.0.1', 'localhost') }))
+    writeFileSync(join(directory, 'broken.json'), '{')
+    try { assert.deepEqual(await runningProviders(directory), [registration]) } finally { other.close(); other.closeAllConnections() }
+    for (const r of gone) assert.ok(!existsSync(join(directory, fileName(r))), `cleared: ${fileName(r)}`)
+    assert.equal(registered(directory).length, 5, 'what it cannot judge it leaves')
+  })],
 
   ['tears one session down without touching another', async (ctx) => {
     const [a, b] = await Promise.all([open(ctx), open(ctx)])

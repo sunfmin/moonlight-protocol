@@ -31,6 +31,8 @@ pub let features : ReadOnlyArray[String]
 
 pub let profile_version : String
 
+pub let registry_directory : String
+
 pub let semantic_id_strategy : String
 
 pub let vendor_prefix : String
@@ -250,6 +252,20 @@ pub(all) struct Rect {
 }
 pub impl @json.FromJson for Rect
 pub impl @json.ToJson for Rect
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Registration {
+  url : String
+  pid : Int32
+  profile : String
+  provider : String
+  runtimes : Array[Runtime]
+  app : App?
+  package_ : String?
+  started : String
+}
+pub impl @json.FromJson for Registration
+pub impl @json.ToJson for Registration
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ReloadEvent {

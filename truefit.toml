@@ -121,3 +121,33 @@ name = "text-category-from-1-5"
 says = "Ask for `moonlight:profile` 1.5 to rely on it, since an older provider never writes it."
 source = "docs/adr/0009-variant-text-category.md:17"
 check = ["test reads an older provider's observations as unknown provenance"]
+
+[[promise]]
+name = "providers-never-share-a-file"
+says = "It names its file `<pid>-<port>.json`, so two providers never share a file."
+source = "docs/adr/0010-provider-registry.md:17"
+check = ["test registers itself in a file of its own while it runs and removes it when it stops, registers two providers apart, and one that stops leaves the other's file"]
+
+[[promise]]
+name = "a-stopped-provider-leaves-no-file"
+says = "It removes its file when it stops, by SIGTERM, SIGINT or its own way of stopping, before it closes its port."
+source = "docs/adr/0010-provider-registry.md:19"
+check = ["test registers itself in a file of its own while it runs and removes it when it stops"]
+
+[[promise]]
+name = "a-reader-connects-to-loopback-only"
+says = "It never connects to a `url` other than `http://127.0.0.1:PORT`, and follows no redirect from it."
+source = "docs/adr/0010-provider-registry.md:26"
+check = ["test finds only running providers on loopback, and clears the file of one that crashed"]
+
+[[promise]]
+name = "a-reader-takes-only-running-providers"
+says = "It takes a provider as running only when the `pid` is alive and the `url` answers a status with the file's `profile` and `provider`."
+source = "docs/adr/0010-provider-registry.md:27"
+check = ["test finds only running providers on loopback, and clears the file of one that crashed"]
+
+[[promise]]
+name = "a-reader-leaves-what-it-cannot-judge"
+says = "It leaves one that is slow or that it cannot read: a busy provider registers only once."
+source = "docs/adr/0010-provider-registry.md:28"
+check = ["test finds only running providers on loopback, and clears the file of one that crashed"]

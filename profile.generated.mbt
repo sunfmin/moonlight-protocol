@@ -48,6 +48,10 @@ pub let features : ReadOnlyArray[String] = [
 ]
 
 ///|
+/// Where a running provider announces itself: one Registration per provider, in this directory under $XDG_STATE_HOME, or under ~/.local/state when that is unset, empty or relative.
+pub let registry_directory : String = "moonlight-protocol/providers"
+
+///|
 /// A new frame is available. Frame numbers rise by one per frame of the session; a gap means events were missed.
 pub let event_frame : String = "moonlight:scene.frame"
 
@@ -637,6 +641,55 @@ pub impl @json.FromJson for App with fn from_json(json, path) {
     project: required(o, "project", path),
     origin: required(o, "origin", path),
     root: required(o, "root", path),
+  }
+}
+
+///|
+/// How a running provider announces itself on its host: the content of its own file in the registry.
+#derive(Eq, Debug)
+pub(all) struct Registration {
+  url : String
+  pid : Int32
+  profile : String
+  provider : String
+  runtimes : Array[Runtime]
+  app : App?
+  package_ : String?
+  started : String
+}
+
+///|
+pub impl ToJson for Registration with fn to_json(self) {
+  let o : Map[String, Json] = Map([])
+  o["url"] = @json.to_json(self.url)
+  o["pid"] = @json.to_json(self.pid)
+  o["profile"] = @json.to_json(self.profile)
+  o["provider"] = @json.to_json(self.provider)
+  o["runtimes"] = @json.to_json(self.runtimes)
+  if self.app is Some(v) {
+    o["app"] = @json.to_json(v)
+  }
+  if self.package_ is Some(v) {
+    o["package"] = @json.to_json(v)
+  }
+  o["started"] = @json.to_json(self.started)
+  Json::object(o)
+}
+
+///|
+pub impl @json.FromJson for Registration with fn from_json(json, path) {
+  guard json is Object(o) else {
+    raise path.error("expected a Registration object")
+  }
+  Registration::{
+    url: required(o, "url", path),
+    pid: required(o, "pid", path),
+    profile: required(o, "profile", path),
+    provider: required(o, "provider", path),
+    runtimes: required(o, "runtimes", path),
+    app: optional(o, "app", path),
+    package_: optional(o, "package", path),
+    started: required(o, "started", path),
   }
 }
 

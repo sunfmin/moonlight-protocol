@@ -22,6 +22,8 @@ public enum MoonlightProfile {
   /// The app the session shows, answered by the provider: its project and its source repository, from which a client files and delivers what it makes of the session. It never changes during the session. Absent before 1.4; a 1.4 provider always answers it.
   public static let capabilityApp = "moonlight:app"
   public static let features: [String] = ["discovery", "inspection", "frames", "reload", "actions", "screenshots", "scrolling", "binding"]
+  /// Where a running provider announces itself: one Registration per provider, in this directory under $XDG_STATE_HOME, or under ~/.local/state when that is unset, empty or relative.
+  public static let registryDirectory = "moonlight-protocol/providers"
   /// A new frame is available. Frame numbers rise by one per frame of the session; a gap means events were missed.
   public static let eventFrame = "moonlight:scene.frame"
   /// The scene was rebuilt; handles of earlier generations are stale.
@@ -308,6 +310,48 @@ public struct App: Codable, Equatable, Sendable {
     case project = "project"
     case origin = "origin"
     case root = "root"
+  }
+}
+
+/// How a running provider announces itself on its host: the content of its own file in the registry.
+public struct Registration: Codable, Equatable, Sendable {
+  /// The provider's WebDriver root, http://127.0.0.1:PORT; a reader refuses any other host.
+  public var url: String
+  /// The process that listens at url; SIGTERM to it stops the provider.
+  public var pid: Int
+  /// The profile version it serves, MAJOR.MINOR, one of its status's moonlight:profiles.
+  public var profile: String
+  /// Its name and version, as its status's moonlight:provider.
+  public var provider: String
+  /// The runtimes it serves, as its status's moonlight:runtimes; empty from a provider older than 1.2.
+  public var runtimes: [Runtime]
+  /// The app its sessions show, as moonlight:app. Absent when it has none to name.
+  public var app: App?
+  /// The root of the project it serves, an absolute path with its symbolic links resolved, so that equal projects compare equal. Absent when it serves no local project.
+  public var package: String?
+  /// When it began to listen, RFC 3339 in UTC.
+  public var started: String
+
+  public init(url: String, pid: Int, profile: String, provider: String, runtimes: [Runtime], app: App? = nil, package: String? = nil, started: String) {
+    self.url = url
+    self.pid = pid
+    self.profile = profile
+    self.provider = provider
+    self.runtimes = runtimes
+    self.app = app
+    self.package = package
+    self.started = started
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case url = "url"
+    case pid = "pid"
+    case profile = "profile"
+    case provider = "provider"
+    case runtimes = "runtimes"
+    case app = "app"
+    case package = "package"
+    case started = "started"
   }
 }
 

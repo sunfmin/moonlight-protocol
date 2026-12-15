@@ -1,0 +1,5 @@
+{
+  "mark": "not",
+  "sentence": "With a file each, a provider writes only what it owns, and cleaning up is deleting a file.",
+  "source": "docs/adr/0010-provider-registry.md:32"
+}
