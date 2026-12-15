@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { remote, attach } from 'webdriverio'
 import { profile, ELEMENT_KEY, addExtensionCommands, satisfies, verify, expected } from './profile.mjs'
-import { MAC_ONLY_HOSTS } from './provider.mjs'
+import { MAC_ONLY_HOSTS, LARGEST_TEXT } from './provider.mjs'
 
 const SEMANTIC = profile.locatorStrategies[0].name
 const scenario = profile.conformanceScenario
@@ -56,10 +56,26 @@ const IOS = { platform: 'ios', deviceFamily: 'iphone' }
 const IPADOS = { platform: 'ipados', deviceFamily: 'ipad' }
 const MACOS = { platform: 'macos', deviceFamily: 'mac' }
 
+const skip = (message) => { throw Object.assign(new Error(message), { skip: true }) }
+
 // Another reference provider beside the one under test; the case is skipped against --provider.
 function reference(ctx, options) {
-  if (!ctx.start) throw Object.assign(new Error('needs a second reference provider'), { skip: true })
+  if (!ctx.start) skip('needs a second reference provider')
   return ctx.start(options)
+}
+
+// A variant as a client on the generated bindings holds it: the profile's fields alone.
+const bound = (variant) => Object.fromEntries(profile.types.Variant.fields.filter((f) => f.name in variant).map((f) => [f.name, variant[f.name]]))
+
+// The first listed variants that differ only in textCategory, one per text size; empty when there are none.
+function textSizes(variants) {
+  const groups = new Map()
+  for (const variant of variants.map(bound)) {
+    const { textCategory, ...rest } = variant
+    const key = JSON.stringify(rest)
+    groups.set(key, (groups.get(key) ?? new Map()).set(textCategory, variant))
+  }
+  return [...([...groups.values()].find((g) => g.size > 1)?.values() ?? [])]
 }
 
 // A capture's image checked against its own record: digest and pixel size.
@@ -190,6 +206,22 @@ export const cases = [
     assert.ok(reset.generation > after.generation)
     assert.deepEqual(reset.variant, zh)
     assert.equal(await b.getElementText(ref(await find(b, 'name'))), '')
+  }],
+
+  ['selects each of the variants that differ only in text size and reads it back in the state', async (ctx) => {
+    const b = await open(ctx)
+    const { scenarios } = await b.moonlightListScenarios()
+    const listed = scenarios.map((s) => ({ id: s.id, sizes: textSizes(s.variants) })).find((s) => s.sizes.length)
+    if (!listed) {
+      assert.ok(!ctx.start, 'the reference provider lists variants that differ only in text size')
+      skip('the provider lists no two variants that differ only in text size')
+    }
+    for (const variant of listed.sizes) {
+      for (const state of [await b.moonlightSelect(listed.id, variant), await b.moonlightGetState(), await b.moonlightReset()]) {
+        assert.deepEqual(bound(state.variant), variant)
+        if (ctx.start && variant.textCategory) assert.equal(state.observation.textCategory, variant.textCategory, 'the reference provider draws the text size asked for')
+      }
+    }
   }],
 
   ['interacts by semantic ID and reports actions and outcomes', async (ctx) => {
@@ -445,6 +477,8 @@ export const cases = [
     assert.deepEqual(capture.state.observation.limitations, compat.limitations, 'the capture keeps what compatibility mode renders differently')
     assert.deepEqual(verify(target, capture, await b.moonlightGetState()), { environment: 'compatibility' })
     assert.deepEqual(verify(IOS, capture), { reason: 'target-mismatch' }, 'a client that did not opt in never takes it')
+    const { variant, observation } = await b.moonlightSelect(scenario.id, LARGEST_TEXT)
+    assert.deepEqual([variant, observation.textCategory], [LARGEST_TEXT, compat.textCategory], 'the variant says the text size asked for, the observation the one drawn')
     const malformed = await wire(at, 'POST', '/session', { capabilities: { alwaysMatch: { 'moonlight:target': { ...IOS, accept: ['emulated-somehow'] } } } })
     assert.deepEqual([malformed.status, malformed.value.error], [400, 'invalid argument'])
   }],
@@ -486,6 +520,8 @@ export const cases = [
     assert.equal(b.capabilities['moonlight:profile'], '1.1')
     assert.equal(b.capabilities['moonlight:runtime'], undefined, 'an older provider ignores the target')
     assert.equal(b.capabilities['moonlight:app'], undefined, 'an older provider names no app')
+    const { scenarios: [{ variants }] } = await b.moonlightListScenarios()
+    assert.ok(variants.every((v) => v.textCategory === undefined), 'an older provider says nothing of text size')
     await b.elementClick(ref(await find(b, 'row:42')))
     const state = await b.moonlightGetState()
     assert.equal(state.observation, undefined)

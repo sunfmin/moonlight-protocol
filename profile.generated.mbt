@@ -2,7 +2,7 @@
 
 ///|
 /// Version of the profile these bindings implement.
-pub let profile_version : String = "1.4"
+pub let profile_version : String = "1.5"
 
 ///|
 /// Prefix of every extension capability, command, event and locator strategy.
@@ -390,6 +390,7 @@ pub(all) struct Variant {
   width : Int32
   height : Int32
   appearance : Appearance
+  text_category : String?
 }
 
 ///|
@@ -399,6 +400,9 @@ pub impl ToJson for Variant with fn to_json(self) {
   o["width"] = @json.to_json(self.width)
   o["height"] = @json.to_json(self.height)
   o["appearance"] = @json.to_json(self.appearance)
+  if self.text_category is Some(v) {
+    o["textCategory"] = @json.to_json(v)
+  }
   Json::object(o)
 }
 
@@ -410,6 +414,7 @@ pub impl @json.FromJson for Variant with fn from_json(json, path) {
     width: required(o, "width", path),
     height: required(o, "height", path),
     appearance: required(o, "appearance", path),
+    text_category: optional(o, "textCategory", path),
   }
 }
 

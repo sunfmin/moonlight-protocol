@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "A provider that lists two variants that differ only in `textCategory` selects each of them, and answers it in the state.",
+  "source": "docs/adr/0009-variant-text-category.md:9"
+}

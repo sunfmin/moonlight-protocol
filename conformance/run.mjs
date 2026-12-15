@@ -11,7 +11,8 @@ With --provider, runs against a live provider at that URL (its WebDriver root).
 --list prints the case names, one per line.
 --serve runs only the reference provider on 127.0.0.1:<port>, until interrupted.
 A case that needs another reference provider beside the one under test (a host with
-no iPhone, an older peer) is skipped against --provider, and says so.
+no iPhone, an older peer) is skipped against --provider, and says so; so is the one
+on text sizes when the provider lists no two variants that differ only in textCategory.
 Exits 0 when every case passes or is skipped, 1 when one fails.`
 import { readFileSync, writeFileSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'

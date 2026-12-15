@@ -1,6 +1,6 @@
 {
   "profile": "moonlight",
-  "version": "1.4",
+  "version": "1.5",
   "vendorPrefix": "moonlight",
   "specs": {
     "classic": "https://www.w3.org/TR/webdriver2/",
@@ -133,7 +133,8 @@
       { "name": "locale", "type": "string" },
       { "name": "width", "type": "int" },
       { "name": "height", "type": "int" },
-      { "name": "appearance", "type": "Appearance" }
+      { "name": "appearance", "type": "Appearance" },
+      { "name": "textCategory", "type": "string", "optional": true, "doc": "Text size category to render with, as the platform names it. Absent when the provider says nothing of text size, as before 1.5." }
     ] },
     "Scenario": { "doc": "A named, reproducible starting point.", "fields": [
       { "name": "id", "type": "string" },
@@ -288,6 +289,8 @@
     { "name": "variant rejects unknown appearance", "type": "Variant", "reject": true, "json": { "locale": "en", "width": 390, "height": 844, "appearance": "sepia" } },
     { "name": "variant rejects fractional width", "type": "Variant", "reject": true, "json": { "locale": "en", "width": 390.5, "height": 844, "appearance": "light" } },
     { "name": "variant rejects missing locale", "type": "Variant", "reject": true, "json": { "width": 390, "height": 844, "appearance": "light" } },
+    { "name": "variant with a text category", "type": "Variant", "json": { "locale": "en", "width": 390, "height": 844, "appearance": "light", "textCategory": "accessibility3" } },
+    { "name": "variant rejects numeric text category", "type": "Variant", "reject": true, "json": { "locale": "en", "width": 390, "height": 844, "appearance": "light", "textCategory": 3 } },
     { "name": "scenario list", "type": "ScenarioList", "json": { "scenarios": [ { "id": "moonlight.conformance", "title": "Conformance", "variants": [ { "locale": "zh-Hans", "width": 390, "height": 844, "appearance": "dark" } ] } ] } },
     { "name": "select without variant", "type": "SelectRequest", "json": { "scenario": "moonlight.conformance" } },
     { "name": "select with variant", "type": "SelectRequest", "json": { "scenario": "moonlight.conformance", "variant": { "locale": "zh-Hans", "width": 390, "height": 844, "appearance": "dark" } } },

@@ -48,6 +48,31 @@ test "vector: variant rejects missing locale" {
 }
 
 ///|
+test "vector: variant with a text category" {
+  let input = @json.parse(
+    "{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\",\"textCategory\":\"accessibility3\"}",
+  )
+  let decoded : @moonlight_protocol.Variant = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\",\"textCategory\":\"accessibility3\"}",
+    ),
+  )
+}
+
+///|
+test "vector: variant rejects numeric text category" {
+  let input = @json.parse(
+    "{\"locale\":\"en\",\"width\":390,\"height\":844,\"appearance\":\"light\",\"textCategory\":3}",
+  )
+  let decoded : @moonlight_protocol.Variant? = Some(@json.from_json(input)) catch {
+    _ => None
+  }
+  assert_true(decoded is None)
+}
+
+///|
 test "vector: scenario list" {
   let input = @json.parse(
     "{\"scenarios\":[{\"id\":\"moonlight.conformance\",\"title\":\"Conformance\",\"variants\":[{\"locale\":\"zh-Hans\",\"width\":390,\"height\":844,\"appearance\":\"dark\"}]}]}",

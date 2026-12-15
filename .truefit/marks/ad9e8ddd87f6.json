@@ -1,0 +1,5 @@
+{
+  "mark": "not",
+  "sentence": "A Variant had locale, width, height and appearance, so two renderings that differ only in text size were the same Variant: a provider could not list them apart and a client could not select one.",
+  "source": "docs/adr/0009-variant-text-category.md:3"
+}
