@@ -4,7 +4,7 @@ import Foundation
 
 /// Names and versions of the Moonlight WebDriver profile.
 public enum MoonlightProfile {
-  public static let version = "1.4"
+  public static let version = "1.5"
   public static let vendorPrefix = "moonlight"
   public static let semanticIdStrategy = "moonlight:semantic-id"
   /// Profile version asked for (MAJOR or MAJOR.MINOR); answered with the version in force.
@@ -135,12 +135,15 @@ public struct Variant: Codable, Equatable, Sendable {
   public var width: Int
   public var height: Int
   public var appearance: Appearance
+  /// Text size category to render with, as the platform names it. Absent when the provider says nothing of text size, as before 1.5.
+  public var textCategory: String?
 
-  public init(locale: String, width: Int, height: Int, appearance: Appearance) {
+  public init(locale: String, width: Int, height: Int, appearance: Appearance, textCategory: String? = nil) {
     self.locale = locale
     self.width = width
     self.height = height
     self.appearance = appearance
+    self.textCategory = textCategory
   }
 
   enum CodingKeys: String, CodingKey {
@@ -148,6 +151,7 @@ public struct Variant: Codable, Equatable, Sendable {
     case width = "width"
     case height = "height"
     case appearance = "appearance"
+    case textCategory = "textCategory"
   }
 }
 

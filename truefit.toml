@@ -109,3 +109,15 @@ name = "app-from-1-4"
 says = "Profile 1.4 adds the capability, and a 1.4 provider always answers it; a provider older than 1.4 never does."
 source = "docs/adr/0008-app-project-and-source.md:11"
 check = ["test names the app a session shows by its project and source repository, reads an older provider's observations as unknown provenance"]
+
+[[promise]]
+name = "text-sizes-select-apart"
+says = "A provider that lists two variants that differ only in `textCategory` selects each of them, and answers it in the state."
+source = "docs/adr/0009-variant-text-category.md:9"
+check = ["test selects each of the variants that differ only in text size and reads it back in the state"]
+
+[[promise]]
+name = "text-category-from-1-5"
+says = "Ask for `moonlight:profile` 1.5 to rely on it, since an older provider never writes it."
+source = "docs/adr/0009-variant-text-category.md:17"
+check = ["test reads an older provider's observations as unknown provenance"]

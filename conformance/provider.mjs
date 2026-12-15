@@ -30,6 +30,11 @@ export const MAC_ONLY_HOSTS = [
 // renders. It runs from wherever npm put it, not a checkout, so it knows no local root.
 export const REFERENCE_APP = { project: 'MoonlightConformance', origin: 'https://github.com/sunfmin/moonlight-protocol.git', root: '' }
 const scenario = profile.conformanceScenario
+// The variants the reference provider lists: the conformance scenario's, which say nothing of
+// text size, and its first in two text sizes, so they differ only in textCategory.
+const [first] = scenario.variants
+export const LARGEST_TEXT = { ...first, textCategory: 'accessibility3' }
+const REFERENCE_VARIANTS = [...scenario.variants, { ...first, textCategory: 'large' }, LARGEST_TEXT]
 const errorStatus = Object.fromEntries(profile.errors.map((e) => [e.code, e.status]))
 const eventNames = new Set(profile.bidi.events.map((e) => e.name))
 const eventModules = new Set(profile.bidi.events.map((e) => e.name.slice(0, e.name.lastIndexOf('.'))))
@@ -131,8 +136,9 @@ class Session {
 
   state() {
     const { provider, host, target } = this.binding
+    const textCategory = (!host?.limitations.includes('fixed-text-size') && this.variant.textCategory) || host?.textCategory
     const observation = host && {
-      ...(target ? { target } : {}), runtime: host.runtime, textCategory: host.textCategory,
+      ...(target ? { target } : {}), runtime: host.runtime, textCategory,
       bounds: { x: 0, y: 0, width: this.variant.width, height: this.variant.height }, scale: host.scale, limitations: host.limitations,
     }
     return { provider, session: this.id, scenario: scenario.id, variant: this.variant, generation: this.generation, revision: this.revision, frame: this.frame, ...(host ? { observation } : {}) }
@@ -298,11 +304,12 @@ class Session {
 let nextSession = 1
 
 // hosts: the runtimes it can bind a session to. legacy: serve profile 1.1, from before
-// binding, as an older provider does.
+// binding, an app's name and text sizes, as an older provider does.
 export async function startReferenceProvider({ port = 0, trace = [], hosts = REFERENCE_HOSTS, legacy = false } = {}) {
   const served = legacy ? '1.1' : profile.version
   const PROVIDER = `moonlight-reference/${served}`
   const features = profile.features.filter((f) => !legacy || f !== 'binding')
+  const variants = legacy ? scenario.variants : REFERENCE_VARIANTS
   const sessions = new Map()
   const sockets = new Map()
   let nextSubscription = 1
@@ -323,7 +330,7 @@ export async function startReferenceProvider({ port = 0, trace = [], hosts = REF
         fail('session not created', `no runtime here serves ${target.platform} on ${target.deviceFamily}: connect a provider running on a ${target.deviceFamily} device; a simulator, a virtual machine or another family's host never stands in, and a compatibility mode only where the target accepts compatibility`, { reason: 'target-unavailable', runtimes: hosts.map((h) => h.runtime) })
       }
       const id = `s${nextSession++}`
-      sessions.set(id, new Session(id, scenario.variants[0], emit, { provider: PROVIDER, host, target }))
+      sessions.set(id, new Session(id, variants[0], emit, { provider: PROVIDER, host, target }))
       return {
         sessionId: id,
         capabilities: {
@@ -376,12 +383,12 @@ export async function startReferenceProvider({ port = 0, trace = [], hosts = REF
     'Release Actions': (p) => { session(p.sessionId); return null },
     'Take Screenshot': (p) => session(p.sessionId).screenshot(),
     'Take Element Screenshot': (p) => { const s = session(p.sessionId); return s.screenshot(s.rect(s.controls[s.control(p.elementId)])) },
-    'List Scenarios': (p) => { session(p.sessionId); return { scenarios: [{ id: scenario.id, title: scenario.title, variants: scenario.variants }] } },
+    'List Scenarios': (p) => { session(p.sessionId); return { scenarios: [{ id: scenario.id, title: scenario.title, variants }] } },
     'Select': (p, body) => {
       const s = session(p.sessionId)
       if (body?.scenario !== scenario.id) fail('invalid argument', `no scenario ${body?.scenario}`, { reason: 'unknown-scenario' })
-      const variant = body.variant ?? scenario.variants[0]
-      if (!scenario.variants.some((v) => JSON.stringify(v) === JSON.stringify(variant))) fail('invalid argument', 'the scenario offers no such variant', { reason: 'unsupported-feature' })
+      const variant = body.variant ?? variants[0]
+      if (!variants.some((v) => JSON.stringify(v) === JSON.stringify(variant))) fail('invalid argument', 'the scenario offers no such variant', { reason: 'unsupported-feature' })
       const bound = s.binding.target
       if (!legacy && body.target !== undefined && JSON.stringify(targetOf(body.target)) !== JSON.stringify(bound)) {
         fail('invalid argument', `the session's target is ${bound ? `${bound.platform} on ${bound.deviceFamily}` : 'none'}; start a new session for another`, { reason: 'target-switch' })

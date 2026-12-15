@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "The field is a minor version, 1.5. Ask for `moonlight:profile` 1.5 to rely on it, since an older provider never writes it.",
+  "source": "docs/adr/0009-variant-text-category.md:17"
+}
