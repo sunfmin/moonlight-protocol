@@ -141,6 +141,10 @@ Events are an [extension module](https://w3c.github.io/webdriver-bidi/#extension
 | [unsupported operation](https://www.w3.org/TR/webdriver2/#dfn-unsupported-operation) | 500 | A WebDriver command outside the profile (data.reason unsupported-feature). |
 | [unknown error](https://www.w3.org/TR/webdriver2/#dfn-unknown-error) | 500 | Anything else. |
 
+## Registry
+
+`moonlight-protocol/providers`: Where a running provider announces itself: one Registration per provider, in this directory under $XDG_STATE_HOME, or under ~/.local/state when that is unset, empty or relative. Its schema is [registration.schema.json](registration.schema.json).
+
 ## Types
 
 - **Appearance**: Color appearance of a variant. One of `light`, `dark`.
@@ -155,6 +159,7 @@ Events are an [extension module](https://w3c.github.io/webdriver-bidi/#extension
 - **Target**: A platform and device family asked for. Both are open sets, named in lower case as their vendor names them: ios, ipados, macos, android; iphone, ipad, mac, phone. `platform`: string, `deviceFamily`: string, `accept`?: [Environment].
 - **Runtime**: The host that actually runs the scene, as the provider observes it, never inferred from size, label or User-Agent. `platform`: string, `deviceFamily`: string, `environment`: Environment, `osVersion`: string.
 - **App**: The app a session shows, named by its project and its source repository, never by where a client delivers its work. `project`: string, `origin`: string, `root`: string.
+- **Registration**: How a running provider announces itself on its host: the content of its own file in the registry. `url`: string, `pid`: int, `profile`: string, `provider`: string, `runtimes`: [Runtime], `app`?: App, `package`?: string, `started`: string.
 - **Observation**: The facts of one rendering, bound to its frame. `target`?: Target, `runtime`: Runtime, `textCategory`: string, `bounds`: Rect, `scale`: number, `limitations`: [string].
 - **Capture**: Result of Capture: one frame's image bound to the state it was drawn at. `state`: SceneState, `image`: string, `digest`: string, `pixelWidth`: int, `pixelHeight`: int.
 - **Rect**: Position and size in scene points. `x`: int, `y`: int, `width`: int, `height`: int.

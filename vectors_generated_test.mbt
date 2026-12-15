@@ -297,6 +297,45 @@ test "vector: app without a local root" {
 }
 
 ///|
+test "vector: registration" {
+  let input = @json.parse(
+    "{\"url\":\"http://127.0.0.1:52001\",\"pid\":4242,\"profile\":\"1.5\",\"provider\":\"tide-xcode/0.1.36\",\"runtimes\":[{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"environment\":\"device\",\"osVersion\":\"26.2\"}],\"app\":{\"project\":\"TodoTide\",\"origin\":\"https://github.com/sunfmin/todotide.git\",\"root\":\"/Users/dev/todotide\"},\"package\":\"/Users/dev/todotide\",\"started\":\"2026-12-15T08:00:00Z\"}",
+  )
+  let decoded : @moonlight_protocol.Registration = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"url\":\"http://127.0.0.1:52001\",\"pid\":4242,\"profile\":\"1.5\",\"provider\":\"tide-xcode/0.1.36\",\"runtimes\":[{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"environment\":\"device\",\"osVersion\":\"26.2\"}],\"app\":{\"project\":\"TodoTide\",\"origin\":\"https://github.com/sunfmin/todotide.git\",\"root\":\"/Users/dev/todotide\"},\"package\":\"/Users/dev/todotide\",\"started\":\"2026-12-15T08:00:00Z\"}",
+    ),
+  )
+}
+
+///|
+test "vector: registration without an app or a package" {
+  let input = @json.parse(
+    "{\"url\":\"http://127.0.0.1:52002\",\"pid\":4243,\"profile\":\"1.1\",\"provider\":\"device-farm/2\",\"runtimes\":[],\"started\":\"2026-12-15T08:00:00.123Z\"}",
+  )
+  let decoded : @moonlight_protocol.Registration = @json.from_json(input)
+  assert_true(
+    @json.to_json(decoded) ==
+    @json.parse(
+      "{\"url\":\"http://127.0.0.1:52002\",\"pid\":4243,\"profile\":\"1.1\",\"provider\":\"device-farm/2\",\"runtimes\":[],\"started\":\"2026-12-15T08:00:00.123Z\"}",
+    ),
+  )
+}
+
+///|
+test "vector: registration rejects missing url" {
+  let input = @json.parse(
+    "{\"pid\":4242,\"profile\":\"1.5\",\"provider\":\"tide-xcode/0.1.36\",\"runtimes\":[],\"started\":\"2026-12-15T08:00:00Z\"}",
+  )
+  let decoded : @moonlight_protocol.Registration? = Some(@json.from_json(input)) catch {
+    _ => None
+  }
+  assert_true(decoded is None)
+}
+
+///|
 test "vector: app rejects missing origin" {
   let input = @json.parse("{\"project\":\"TodoTide\",\"root\":\"\"}")
   let decoded : @moonlight_protocol.App? = Some(@json.from_json(input)) catch {

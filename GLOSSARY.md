@@ -17,3 +17,5 @@
 - A **handle** is a web element reference to one control, valid in one session and one generation.
 - The **conformance scenario** is the scenario every provider ships so that one suite runs against any of them.
 - The **reference provider** is the executable fixture in this repository that implements the profile on loopback.
+- A **registration** is how a running provider announces itself on its host: one file of its own, saying where it listens and what it serves.
+- The **registry** is the directory of a host's registrations, where a **reader**, any tool looking for providers, finds those that run.

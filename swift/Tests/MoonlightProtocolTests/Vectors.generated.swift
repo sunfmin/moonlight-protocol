@@ -28,6 +28,9 @@ let vectors: [(name: String, type: String, json: String, canonical: String?, rej
   ("error rejects unknown reason", "ErrorData", "{\"reason\":\"cosmic-ray\"}", nil, true),
   ("app", "App", "{\"project\":\"TodoTide\",\"origin\":\"https://github.com/sunfmin/todotide.git\",\"root\":\"/Users/dev/todotide\"}", "{\"project\":\"TodoTide\",\"origin\":\"https://github.com/sunfmin/todotide.git\",\"root\":\"/Users/dev/todotide\"}", false),
   ("app without a local root", "App", "{\"project\":\"TodoTide\",\"origin\":\"git@github.com:sunfmin/todotide.git\",\"root\":\"\"}", "{\"project\":\"TodoTide\",\"origin\":\"git@github.com:sunfmin/todotide.git\",\"root\":\"\"}", false),
+  ("registration", "Registration", "{\"url\":\"http://127.0.0.1:52001\",\"pid\":4242,\"profile\":\"1.5\",\"provider\":\"tide-xcode/0.1.36\",\"runtimes\":[{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"environment\":\"device\",\"osVersion\":\"26.2\"}],\"app\":{\"project\":\"TodoTide\",\"origin\":\"https://github.com/sunfmin/todotide.git\",\"root\":\"/Users/dev/todotide\"},\"package\":\"/Users/dev/todotide\",\"started\":\"2026-12-15T08:00:00Z\"}", "{\"url\":\"http://127.0.0.1:52001\",\"pid\":4242,\"profile\":\"1.5\",\"provider\":\"tide-xcode/0.1.36\",\"runtimes\":[{\"platform\":\"macos\",\"deviceFamily\":\"mac\",\"environment\":\"device\",\"osVersion\":\"26.2\"}],\"app\":{\"project\":\"TodoTide\",\"origin\":\"https://github.com/sunfmin/todotide.git\",\"root\":\"/Users/dev/todotide\"},\"package\":\"/Users/dev/todotide\",\"started\":\"2026-12-15T08:00:00Z\"}", false),
+  ("registration without an app or a package", "Registration", "{\"url\":\"http://127.0.0.1:52002\",\"pid\":4243,\"profile\":\"1.1\",\"provider\":\"device-farm/2\",\"runtimes\":[],\"started\":\"2026-12-15T08:00:00.123Z\"}", "{\"url\":\"http://127.0.0.1:52002\",\"pid\":4243,\"profile\":\"1.1\",\"provider\":\"device-farm/2\",\"runtimes\":[],\"started\":\"2026-12-15T08:00:00.123Z\"}", false),
+  ("registration rejects missing url", "Registration", "{\"pid\":4242,\"profile\":\"1.5\",\"provider\":\"tide-xcode/0.1.36\",\"runtimes\":[],\"started\":\"2026-12-15T08:00:00Z\"}", nil, true),
   ("app rejects missing origin", "App", "{\"project\":\"TodoTide\",\"root\":\"\"}", nil, true),
   ("provider status", "ProviderStatus", "{\"ready\":true,\"message\":\"ready\",\"moonlight:provider\":\"moonlight-reference/1.0\",\"moonlight:profiles\":[\"1.0\"]}", "{\"ready\":true,\"message\":\"ready\",\"moonlight:provider\":\"moonlight-reference/1.0\",\"moonlight:profiles\":[\"1.0\"]}", false),
   ("status rejects string ready", "ProviderStatus", "{\"ready\":\"yes\",\"message\":\"\",\"moonlight:provider\":\"p\",\"moonlight:profiles\":[]}", nil, true),
@@ -82,6 +85,7 @@ func roundTrip(_ type: String, _ data: Data) throws -> Data {
   case "Target": return try encoder.encode(decoder.decode(Target.self, from: data))
   case "Runtime": return try encoder.encode(decoder.decode(Runtime.self, from: data))
   case "App": return try encoder.encode(decoder.decode(App.self, from: data))
+  case "Registration": return try encoder.encode(decoder.decode(Registration.self, from: data))
   case "Observation": return try encoder.encode(decoder.decode(Observation.self, from: data))
   case "Capture": return try encoder.encode(decoder.decode(Capture.self, from: data))
   case "Rect": return try encoder.encode(decoder.decode(Rect.self, from: data))

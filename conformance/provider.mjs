@@ -5,7 +5,10 @@ import http from 'node:http'
 import { createHash } from 'node:crypto'
 import { deflateSync } from 'node:zlib'
 import { WebSocketServer } from 'ws'
+import { realpathSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { profile, ELEMENT_KEY, satisfies } from './profile.mjs'
+import { register } from './registry.mjs'
 
 const runtime = (platform, deviceFamily, environment = 'device') => ({ platform, deviceFamily, environment, osVersion: '26.2' })
 
@@ -304,8 +307,9 @@ class Session {
 let nextSession = 1
 
 // hosts: the runtimes it can bind a session to. legacy: serve profile 1.1, from before
-// binding, an app's name and text sizes, as an older provider does.
-export async function startReferenceProvider({ port = 0, trace = [], hosts = REFERENCE_HOSTS, legacy = false } = {}) {
+// binding, an app's name and text sizes, as an older provider does. registry: the directory
+// it announces itself in while it runs; without one it is a fixture of its caller's alone.
+export async function startReferenceProvider({ port = 0, trace = [], hosts = REFERENCE_HOSTS, legacy = false, registry } = {}) {
   const served = legacy ? '1.1' : profile.version
   const PROVIDER = `moonlight-reference/${served}`
   const features = profile.features.filter((f) => !legacy || f !== 'binding')
@@ -482,9 +486,14 @@ export async function startReferenceProvider({ port = 0, trace = [], hosts = REF
   }
 
   await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
+  const url = `http://127.0.0.1:${server.address().port}`
+  const unregister = registry && register({
+    url, pid: process.pid, profile: served, provider: PROVIDER, runtimes: legacy ? [] : hosts.map((h) => h.runtime),
+    ...(legacy ? {} : { app: REFERENCE_APP }), package: realpathSync(fileURLToPath(new URL('..', import.meta.url))), started: new Date().toISOString(),
+  }, registry)
   return {
-    url: `http://127.0.0.1:${server.address().port}`,
+    url,
     trace,
-    close: () => new Promise((resolve) => { for (const set of sockets.values()) for (const ws of set) ws.terminate(); wss.close(); server.closeAllConnections(); server.close(resolve) }),
+    close: () => new Promise((resolve) => { unregister?.(); for (const set of sockets.values()) for (const ws of set) ws.terminate(); wss.close(); server.closeAllConnections(); server.close(resolve) }),
   }
 }
