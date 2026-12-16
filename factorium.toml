@@ -4,7 +4,8 @@ fast_limit = 600
 regenerated = [".slimfit/baseline.json", ".docfit/baseline.json", ".truefit/models/*.json"]
 
 [idle]
-steps = ["tools/deps.sh"]
-tasks = 'export PATH="$HOME/.moon/bin:$PATH" && slimfit next --all --sample 5 && truefit next --all && docfit next --all'
+# tools/deps.sh is here, not in `steps`: an overdue run on a busy host runs this line alone, in a fresh tree.
+# Its output goes to stderr, since this line's stdout is read for tasks.
+tasks = 'export PATH="$HOME/.moon/bin:$PATH" && slimfit next --all --sample 5 && tools/deps.sh >&2 && truefit next --all && docfit next --all'
 every = 86400
 limit = 600
