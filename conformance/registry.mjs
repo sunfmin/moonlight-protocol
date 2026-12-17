@@ -1,6 +1,6 @@
 // The registry of running providers (docs/adr/0010-provider-registry.md): how a provider
 // announces itself, how a reader finds those that run, and how the suite starts one.
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
@@ -80,17 +80,50 @@ async function waitFor(what, read, ms) {
   }
 }
 
+// The processes that run, by pid: the parent of each, and its state ('Z' a zombie).
+function processes() {
+  const rows = execFileSync('ps', ['-A', '-o', 'pid=,ppid=,stat='], { encoding: 'utf8' }).trim().split('\n')
+  return new Map(rows.map((r) => r.trim().split(/\s+/)).map(([pid, ppid, stat]) => [Number(pid), { ppid: Number(ppid), stat }]))
+}
+
+// A process and its descendants that run, each listed by its parent, whatever group or
+// session it put itself in; none when the process is gone.
+export function processTree(root) {
+  const running = [...processes()].filter(([, p]) => !p.stat.startsWith('Z'))
+  const tree = running.some(([pid]) => pid === root) ? [root] : []
+  for (let i = 0; i < tree.length; i++) tree.push(...running.filter(([, p]) => p.ppid === tree[i]).map(([pid]) => pid))
+  return tree
+}
+
+const signal = (pid, name) => { try { process.kill(pid, name) } catch {} }
+
+// Ends a process and all it started: stops each, until a listing finds none new, so no
+// process starts another while it ends; then kills them and waits until none runs.
+async function endTree(root) {
+  const stopped = new Set()
+  for (let tree = processTree(root); tree.some((p) => !stopped.has(p)); tree = processTree(root)) {
+    for (const p of tree.filter((p) => !stopped.has(p))) { signal(p, 'SIGSTOP'); stopped.add(p) }
+  }
+  for (const p of stopped) signal(p, 'SIGKILL')
+  await waitFor(`the processes of ${root} to end`, () => {
+    const running = processes()
+    return [...stopped].every((p) => !running.has(p) || running.get(p).stat.startsWith('Z'))
+  }, 10_000)
+}
+
 // Starts a provider by its shell command with stateHome as its XDG_STATE_HOME, and waits
 // for the file it registers. stop asks it to stop by SIGTERM and waits for the file to go;
-// end kills whatever of it still runs.
+// end kills whatever of it still runs, every process it started too, and waits until none
+// does. It runs in the runner's session, so whoever ends the run's session ends it.
 export async function startRegistered(command, stateHome, ms = 300_000) {
   const directory = registryDirectory({ XDG_STATE_HOME: stateHome })
   const before = new Set(registered(directory))
   // Its stdin stays open: a provider may take its end for the order to stop.
-  const child = spawn(command, { shell: true, detached: true, stdio: ['pipe', 'ignore', 'pipe'], env: { ...process.env, XDG_STATE_HOME: stateHome } })
+  const child = spawn(command, { shell: true, stdio: ['pipe', 'ignore', 'pipe'], env: { ...process.env, XDG_STATE_HOME: stateHome } })
   let stderr = ''
   child.stderr.on('data', (d) => { stderr = (stderr + d).slice(-2000) })
-  const end = () => { try { process.kill(-child.pid, 'SIGKILL') } catch {} }
+  // Once the shell is gone its pid may be another's, and what it started has another parent.
+  const end = async () => { if (child.exitCode === null && child.signalCode === null) await endTree(child.pid) }
   try {
     const name = await waitFor(`a file in ${directory} from: ${command}`, () => {
       if (child.exitCode !== null) throw new Error(`exited ${child.exitCode} before it registered: ${command}\n${stderr}`)
@@ -99,11 +132,11 @@ export async function startRegistered(command, stateHome, ms = 300_000) {
     const file = join(directory, name)
     const registration = parsed(file)
     return {
-      name, registration, url: registration.url, end,
+      name, registration, url: registration.url, end, processes: () => processTree(child.pid),
       stop: async () => {
         process.kill(registration.pid, 'SIGTERM')
         await waitFor(`${file} to go after SIGTERM to ${registration.pid}`, () => !registered(directory).includes(name), 10_000)
       },
     }
-  } catch (e) { end(); throw e }
+  } catch (e) { await end(); throw e }
 }

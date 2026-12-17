@@ -93,7 +93,7 @@ if (reference) {
 }
 if (own) {
   try { await own.stop() } catch (e) { failed++; console.log(`the provider did not stop: ${e.message}`) }
-  own.end()
+  await own.end()
   rmSync(stateHome, { recursive: true, force: true })
 }
 process.exit(failed ? 1 : 0)

@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { remote, attach } from 'webdriverio'
 import { profile, ELEMENT_KEY, addExtensionCommands, satisfies, verify, expected } from './profile.mjs'
 import { MAC_ONLY_HOSTS, LARGEST_TEXT } from './provider.mjs'
-import { fileName, isRegistration, register, registered, registryDirectory, runningProviders, startRegistered } from './registry.mjs'
+import { fileName, isRegistration, processTree, register, registered, registryDirectory, runningProviders, startRegistered } from './registry.mjs'
 
 const SEMANTIC = profile.locatorStrategies[0].name
 const scenario = profile.conformanceScenario
@@ -69,15 +69,15 @@ function reference(ctx, options) {
   return ctx.start(options)
 }
 
-// Runs a case with a registry of its own, and start(), which starts the provider's command
-// registered there; ends what it started, whatever the case did.
+// Runs a case with a registry of its own, and start(), which starts the provider's command,
+// or another shell command, registered there; ends what it started, whatever the case did.
 async function withRegistry(ctx, run) {
   if (!ctx.command) skip('needs --start, the command that starts the provider')
   const stateHome = mkdtempSync(join(tmpdir(), 'moonlight-registry-'))
   const started = []
-  const start = async () => { const p = await startRegistered(ctx.command, stateHome); started.push(p); return p }
+  const start = async (command = ctx.command) => { const p = await startRegistered(command, stateHome); started.push(p); return p }
   try { await run(registryDirectory({ XDG_STATE_HOME: stateHome }), start) } finally {
-    for (const p of started) p.end()
+    for (const p of started) await p.end()
     rmSync(stateHome, { recursive: true, force: true })
   }
 }
@@ -596,6 +596,16 @@ export const cases = [
     try { assert.deepEqual(await runningProviders(directory), [registration]) } finally { other.close(); other.closeAllConnections() }
     for (const r of gone) assert.ok(!existsSync(join(directory, fileName(r))), `cleared: ${fileName(r)}`)
     assert.equal(registered(directory).length, 5, 'what it cannot judge it leaves')
+  })],
+
+  ['ends a provider it started with every process that provider started, in a session of its own too', (ctx) => withRegistry(ctx, async (directory, start) => {
+    // Beside the provider, a process that starts one in a session and group of its own, as a build's compilers are.
+    const own = `"${process.execPath}" -e 'require("node:child_process").spawn("sleep", ["600"], { detached: true, stdio: "ignore" }); setInterval(() => {}, 1e9)'`
+    const { end, processes } = await start(`${own} & ${ctx.command}`)
+    await until('the process in a session of its own', () => processes().length >= 4)
+    const pids = processes()
+    await end()
+    assert.deepEqual(pids.flatMap(processTree), [], `none of ${pids.join(', ')} runs once end() returns`)
   })],
 
   ['tears one session down without touching another', async (ctx) => {
