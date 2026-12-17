@@ -33,4 +33,4 @@ One shared list would need a lock, and a merge on every start and stop, and a pr
 
 ## Consequences
 
-The profile version stays 1.5: nothing on the wire changes, and a provider of any version can register. A provider checks itself with `moonlight-conformance --start '<command>'`, which starts it with a registry of its own, sees its file valid, stops it with SIGTERM and sees the file gone. It starts the provider in its own session, so whoever ends the run ends the provider; when the run is done it ends every process the provider started, whatever group or session that process put itself in, and the provider's stdin stays open for it to take its end as the order to stop.
+The profile version stays 1.5: nothing on the wire changes, and a provider of any version can register. A provider checks itself with `moonlight-conformance --start '<command>'`, which starts it with a registry of its own, sees its file valid, stops it with SIGTERM and sees the file gone.
